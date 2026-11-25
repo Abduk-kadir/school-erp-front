@@ -386,7 +386,13 @@ const InAndOutDataTable = ({
                 <select
                   className="form-select"
                   value={batchFilter}
-                  onChange={(e) => setBatchFilter(e.target.value)}
+                  onChange={(e) => {
+                    setBatchFilter(e.target.value);
+                    setClassFilter("");
+                    setDivisionFilter("");
+                    classFilterRef.current = "";
+                    divisionFilterRef.current = "";
+                  }}
                 >
                   <option value="">Select Batch</option>
                   {batches.map((b) => (
@@ -410,7 +416,11 @@ const InAndOutDataTable = ({
                 <select
                   className="form-select"
                   value={classFilter}
-                  onChange={(e) => setClassFilter(e.target.value)}
+                  onChange={(e) => {
+                    setClassFilter(e.target.value);
+                    setDivisionFilter("");
+                    divisionFilterRef.current = "";
+                  }}
                 >
                   <option value="">Select Class</option>
                   {classes.map((elem, index) => (

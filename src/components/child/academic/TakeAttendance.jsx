@@ -217,6 +217,8 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
         const key = getStudentKey(s);
         const status = attendance[key];
         if (!status) return null;
+        // In/out attendance: send only present records (skip absent)
+        if (!isSubjectwise && status === "absent") return null;
         if (isSubjectwise) {
           return buildLecturewiseRecord(
             s,
@@ -230,7 +232,12 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
       })
       .filter((r) => r && r.reg_no != null);
 
-    if (payload.length === 0) return;
+    if (payload.length === 0) {
+      if (!isSubjectwise) {
+        alert("No present records to save. Mark at least one student Present.");
+      }
+      return;
+    }
     try {
       setSaving(true);
       const saveUrl = isSubjectwise

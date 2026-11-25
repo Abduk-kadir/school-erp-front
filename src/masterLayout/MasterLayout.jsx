@@ -602,6 +602,21 @@ const MasterLayout = () => {
               
 
             ]},
+            {title:"Attendance",children:[
+              {title:"Working Day Assignment Master",path:"/dashboard/examination/working-day-assignment-master"},
+              {title:"Import And Export Working Days",path:"/dashboard/examination/import-and-export-working-days"},
+             
+              
+
+            ]},
+            {title:"Personality Question",children:[
+              {title:"Personality Question Master",path:"/dashboard/examination/personality-question-master"},
+              {title:"Assign Personality Question",path:"/dashboard/examination/import-and-export-personality-question"},
+              {title:"Mark Personality Question to Student",path:"/dashboard/examination/mark-personality-question-to-student"},
+              {title:"Edit & View Personality Question to Student List",path:"/dashboard/examination/edit-and-view-personality-question-to-student-list"},
+              
+
+            ]},
             
             
           ]},
