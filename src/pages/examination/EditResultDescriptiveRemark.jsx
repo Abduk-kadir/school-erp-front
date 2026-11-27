@@ -205,7 +205,7 @@ const EditResultDescriptiveRemark = () => {
   const handleEdit = (id,row) => {
     console.log("Edit result descriptive remark:", id);
     console.log('row is:',row)
-    navigate(`/dashboard/examination/assign-result-descriptive-remark?reg_no=${row.reg_no}`)
+    //navigate(`/dashboard/examination/assign-result-descriptive-remark?reg_no=${row.reg_no}`)
   };
 
   return (
