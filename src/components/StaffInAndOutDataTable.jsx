@@ -12,6 +12,21 @@ const normalizeList = (payload) => {
   return [];
 };
 
+/** API keeps YYYY-MM-DD; UI label shows DD/MM/YYYY. */
+const isoToDisplayDMY = (iso) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+};
+
+const todayDateKey = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
 const StaffInAndOutDataTable = ({
   url,
   columns,
@@ -22,10 +37,11 @@ const StaffInAndOutDataTable = ({
 }) => {
   const tableRef = useRef(null);
   const datatableRef = useRef(null);
+  const nativeDateRef = useRef(null);
   const [departments, setDepartments] = useState([]);
   const [designations, setDesignations] = useState([]);
 
-  const [dateFilter, setDateFilter] = useState("");
+  const [dateFilter, setDateFilter] = useState(todayDateKey);
   const [departmentFilter, setDepartmentFilter] = useState("");
   const [designationFilter, setDesignationFilter] = useState("");
 
@@ -43,7 +59,7 @@ const StaffInAndOutDataTable = ({
   };
 
   // Refs to hold current filter values for DataTable ajax
-  const dateFilterRef = useRef("");
+  const dateFilterRef = useRef(todayDateKey());
   const departmentFilterRef = useRef("");
   const designationFilterRef = useRef("");
 
@@ -168,6 +184,18 @@ const StaffInAndOutDataTable = ({
   useEffect(() => {
     if (!tableRef.current) return;
 
+    // Date column shows the selected filter date (not each row's API date)
+    const resolvedColumns = (columns || []).map((col) => {
+      if (col?.data !== "date") return col;
+      return {
+        ...col,
+        render: (_data, type) => {
+          if (type !== "display" && type !== "filter") return dateFilterRef.current;
+          return isoToDisplayDMY(dateFilterRef.current) || "-";
+        },
+      };
+    });
+
     datatableRef.current = $(tableRef.current).DataTable({
       pageLength: 10,
       processing: true,
@@ -181,7 +209,7 @@ const StaffInAndOutDataTable = ({
           d.filter = getReportFiltersForExport();
         },
       },
-      columns,
+      columns: resolvedColumns,
     });
 
     return () => {
@@ -211,17 +239,32 @@ const StaffInAndOutDataTable = ({
             <div className="report-filter-field">
               <label className="form-label">
                 <span className="label-dot" />
-                Date
+                Date <span className="text-danger">*</span>
               </label>
-              <div className="icon-field">
+              <div className="icon-field report-date-dmy">
                 <span className="icon">
                   <Icon icon="solar:calendar-bold-duotone" width="18" />
                 </span>
                 <input
                   className="form-control"
+                  type="text"
+                  readOnly
+                  value={dateFilter ? isoToDisplayDMY(dateFilter) : "Select Date"}
+                  onClick={() => {
+                    const el = nativeDateRef.current;
+                    if (!el) return;
+                    if (typeof el.showPicker === "function") el.showPicker();
+                    else el.click();
+                  }}
+                />
+                <input
+                  ref={nativeDateRef}
+                  className="report-date-native"
                   type="date"
                   value={dateFilter}
-                  onChange={(e) => setDateFilter(e.target.value)}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(e) => setDateFilter(e.target.value || todayDateKey())}
                 />
               </div>
             </div>
