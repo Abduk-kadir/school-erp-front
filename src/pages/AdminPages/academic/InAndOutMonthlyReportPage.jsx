@@ -70,6 +70,7 @@ const flattenRows = (rows, rangeDates) =>
     const flat = {
       reg_no: row.reg_no ?? "",
       name: row.name ?? "",
+      last_name: row.last_name ?? "",
       class: row.class ?? "",
       div: row.div ?? row.division ?? "",
       roll_no: row.roll_no ?? "",
@@ -107,7 +108,18 @@ const buildColumns = (rangeDates) => {
         meta.settings._iDisplayStart + meta.row + 1,
     },
     { data: "reg_no", title: "Reg No", defaultContent: "" },
-    { data: "name", title: "Name", defaultContent: "" },
+    {
+      data: "name",
+      title: "Name",
+      defaultContent: "",
+      render: (data, type, row) => {
+        const first = String(data ?? row?.name ?? "").trim();
+        const last = String(row?.last_name ?? "").trim();
+        const full = [first, last].filter(Boolean).join(" ");
+        if (type !== "display" && type !== "filter") return full || data;
+        return full || "-";
+      },
+    },
     { data: "class", title: "Class", defaultContent: "" },
     { data: "div", title: "Division", defaultContent: "" },
     { data: "roll_no", title: "Roll No", defaultContent: "" },
