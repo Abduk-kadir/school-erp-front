@@ -5,10 +5,9 @@ import baseURL from "../../utils/baseUrl";
 import "../../assets/css/mastercom.css";
 import "../../assets/css/examination.css";
 import GenericTableDataLayer from "../../components/GenericTable";
-import {useNavigate} from "react-router-dom";
+import DescriptiveRemarkEditModal from "../../components/child/DescriptiveRemarkEditModal";
 
 const EditResultDescriptiveRemark = () => {
-  const navigate=useNavigate();
   const [exam, setExam] = useState([]);
   const [examSchemes, setExamSchemes] = useState([]);
   const [classdivisionmap, setClassDivisionMap] = useState([]);
@@ -22,6 +21,7 @@ const EditResultDescriptiveRemark = () => {
   const [selectedDivision, setSelectedDivision] = useState("");
   const [examschemid, setExamSchemid] = useState(null);
   const [loading,setLoading]=useState(false)
+  const [editRow, setEditRow] = useState(null);
 
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -202,10 +202,11 @@ const EditResultDescriptiveRemark = () => {
     },
   ];
 
-  const handleEdit = (id,row) => {
+  const handleEdit = (id, row) => {
     console.log("Edit result descriptive remark:", id);
-    console.log('row is:',row)
-    //navigate(`/dashboard/examination/assign-result-descriptive-remark?reg_no=${row.reg_no}`)
+    console.log("row is:", row);
+    if (!row) return;
+    setEditRow(row);
   };
 
   return (
@@ -306,6 +307,13 @@ const EditResultDescriptiveRemark = () => {
                
               />)
         }
+
+        <DescriptiveRemarkEditModal
+          show={!!editRow}
+          onClose={() => setEditRow(null)}
+          row={editRow}
+          examSchemeId={examschemid || resolveExamSchemeId()}
+        />
       </div>
     </div>
   );

@@ -322,6 +322,7 @@ const GenarateResultPage = lazy(() => import("./pages/examination/GenarateResult
 const DownloadMarkSheetReport = lazy(() => import("./pages/examination/DownloadMarkSheetReport"))
 const ReportPage = lazy(() => import("./pages/examination/ReportPage"))
 const EditResultDescriptiveRemark = lazy(() => import("./pages/examination/EditResultDescriptiveRemark"))
+const WorkingDayAssignmentMaster = lazy(() => import("./pages/examination/WorkingDayAssignmentMaster"))
 const routeFallback = (
   <div className="d-flex justify-content-center align-items-center p-5">
     <div className="spinner-border text-primary" role="status">
@@ -612,6 +613,7 @@ function App() {
                 <Route path="add-marks-to-student/:markentryid" element={<AddMarksPage />} />
                 <Route path="pre-exam-setting-testing" element={<TestingPage />} />
                 <Route path="report" element={<ReportPage />} />
+                <Route path="working-day-assignment-master" element={<WorkingDayAssignmentMaster />} />
                 <Route path="download-mark-sheet-report" element={<DownloadMarkSheetReport />} />
               </Route>
               <Route path="access-permission">
