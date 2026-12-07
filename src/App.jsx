@@ -10,6 +10,7 @@ const PersonalPermission=lazy(() => import("./pages/AdminPages/AccessPermission/
 
 //importing admission module
 const ClassPage = lazy(() => import("./pages/ClassPage"));
+const MonthPage=lazy(() => import("./pages/AdminPages/master/MonthPage"));
 import SemesterPage from "./pages/AdminPages/master/SemesterPage";
 import StudentTypePage from "./pages/AdminPages/master/StudentTypePage";
 const GenderPage=lazy(() => import("./pages/AdminPages/master/GenderPage"));
@@ -323,6 +324,12 @@ const DownloadMarkSheetReport = lazy(() => import("./pages/examination/DownloadM
 const ReportPage = lazy(() => import("./pages/examination/ReportPage"))
 const EditResultDescriptiveRemark = lazy(() => import("./pages/examination/EditResultDescriptiveRemark"))
 const WorkingDayAssignmentMaster = lazy(() => import("./pages/examination/WorkingDayAssignmentMaster"))
+const WorkingDayImportAndExportPage = lazy(() => import("./pages/examination/WorkingDayImportAndExportPage"))
+const PersonalityQuestionPage = lazy(() => import("./pages/examination/PersonalityQuestion"))
+const PersonalityAnswerPage = lazy(() => import("./pages/examination/PersonalityAnswer"))
+const AssignPersonalityQuestionAnstoClassPage = lazy(() => import("./pages/examination/AssignPersonalityQuestionAnstoClass"))
+const MarkPersonalityQuestiontoStudent = lazy(() => import("./pages/examination/MarkPersonalityQuestiontoStudent"))
+const EditMarkedPersonalityQuestiontoStudent = lazy(() => import("./pages/examination/EditMarkedPersonalityQuestiontoStudent"))
 const routeFallback = (
   <div className="d-flex justify-content-center align-items-center p-5">
     <div className="spinner-border text-primary" role="status">
@@ -379,6 +386,7 @@ function App() {
               <Route path="class-master" element={<ClassPage />} />
               <Route path="batch-master" element={<BatchPage />} />
               <Route path="semester-master" element={<SemesterPage />} />
+              <Route path="month-master" element={<MonthPage />}/>
               <Route path="student-type-master" element={<StudentTypePage />} />
               <Route path="academic-year-master" element={<AcademicYearPage />} />
               <Route path="division-master" element={<DivisionPage />} />
@@ -609,12 +617,18 @@ function App() {
                 <Route path="descriptive-remark-master" element={<AddDescriptiveRemarkPage />} />
                 <Route path="assign-result-descriptive-remark" element={<AssignDescriptiveRemarkPage />} />
                 <Route path="edit-result-descriptive-remark" element={<EditResultDescriptiveRemark />} />
+                <Route path="personality-question-master" element={<PersonalityQuestionPage />} />
+                <Route path="personality-answer-master" element={<PersonalityAnswerPage />} />
+                <Route path="assign-personality-question-to-class" element={<AssignPersonalityQuestionAnstoClassPage />} />
+                <Route path="mark-personality-question-to-student" element={<MarkPersonalityQuestiontoStudent />} />
+                <Route path="edit-and-view-personality-question-to-student-list" element={<EditMarkedPersonalityQuestiontoStudent />} />
                 <Route path="generate-result" element={<GenarateResultPage />} />
                 <Route path="add-marks-to-student/:markentryid" element={<AddMarksPage />} />
                 <Route path="pre-exam-setting-testing" element={<TestingPage />} />
                 <Route path="report" element={<ReportPage />} />
                 <Route path="working-day-assignment-master" element={<WorkingDayAssignmentMaster />} />
                 <Route path="download-mark-sheet-report" element={<DownloadMarkSheetReport />} />
+                <Route path="working-day-import-and-export" element={<WorkingDayImportAndExportPage />} />
               </Route>
               <Route path="access-permission">
                 <Route path="module-list" element={<ModuleMaster />} />

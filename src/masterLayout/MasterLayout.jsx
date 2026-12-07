@@ -255,6 +255,7 @@ const MasterLayout = () => {
         { title: "Batch", path: "/dashboard/batch-master" },
         { title: "Division", path: "/dashboard/division-master" },
         {title:"Semester",path:"/dashboard/semester-master"},
+        {title:"Month",path:"/dashboard/month-master"},
         {title:"Student Type",path:"/dashboard/student-type-master"},
         { title: "Cast ", path: "/dashboard/cast-master" },
         {title:"Gender",path:"/dashboard/gender-master"},
@@ -574,13 +575,6 @@ const MasterLayout = () => {
             { title: "Exam Subject-head-subhead Assignment", path: "/dashboard/examination/exam-subject" },
             {title:"Exam configuration",path:"/dashboard/examination/exam-configuration"},
            
-            
-            
-
-           
-            
-    
-          
           
         ]},
         {title:"Pre Exam",children:[
@@ -604,14 +598,15 @@ const MasterLayout = () => {
             ]},
             {title:"Attendance",children:[
               {title:"Working Day Assignment Master",path:"/dashboard/examination/working-day-assignment-master"},
-              {title:"Import And Export Working Days",path:"/dashboard/examination/import-and-export-working-days"},
+              {title:"Import And Export Working Days",path:"/dashboard/examination/working-day-import-and-export"},
              
               
 
             ]},
             {title:"Personality Question",children:[
               {title:"Personality Question Master",path:"/dashboard/examination/personality-question-master"},
-              {title:"Assign Personality Question",path:"/dashboard/examination/import-and-export-personality-question"},
+              {title:"Personality Answer Master",path:"/dashboard/examination/personality-answer-master"},
+              {title:"Assign Personality Question to Class",path:"/dashboard/examination/assign-personality-question-to-class"},
               {title:"Mark Personality Question to Student",path:"/dashboard/examination/mark-personality-question-to-student"},
               {title:"Edit & View Personality Question to Student List",path:"/dashboard/examination/edit-and-view-personality-question-to-student-list"},
               

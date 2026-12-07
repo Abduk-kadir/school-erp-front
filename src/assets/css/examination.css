@@ -1226,6 +1226,12 @@
   border-top: 1px dashed rgba(148, 163, 184, 0.45);
 }
 
+.adr-result.adr-result-flush {
+  margin-top: 24px;
+  padding-top: 0;
+  border-top: none;
+}
+
 .adr-table-full {
   width: 100%;
 }
