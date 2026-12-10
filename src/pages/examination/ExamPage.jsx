@@ -17,12 +17,14 @@ const initialValues = {
   exam_name_id: "",
   class_ids: [],
   term_id: "",
+  grade_scale_id: "",
 };
 
 const validationSchema = Yup.object({
   exam_name_id: Yup.string().required("Exam Name is required"),
   class_ids: Yup.array().min(1, "Select at least one class"),
   term_id: Yup.string().required("Term is required"),
+  grade_scale_id: Yup.string().required("Grade is required"),
 });
 
 const MultiChipSelect = ({ label, fieldName, options, optionLabel, values, setFieldValue, icon }) => {
@@ -79,13 +81,21 @@ const ExamPage = () => {
   const [classes, setClasses] = useState([]);
   const [terms, setTerms] = useState([]);
   const [examNames, setExamNames] = useState([]);
+  const [gradeScales, setGradeScales] = useState([]);
 
   useEffect(() => {
     Promise.allSettled([
       axios.get(`${baseURL}/api/classes`, { headers: authHeaders() }),
       axios.get(`${baseURL}/api/terms`, { headers: authHeaders() }),
       axios.get(`${baseURL}/api/exam-names`, { headers: authHeaders() }),
-    ]).then(([classesResponse, termsResponse, examNamesResponse]) => {
+      axios.get(`${baseURL}/api/grade-scales`, {
+        params: { start: 0, length: 1000 },
+        headers: authHeaders(),
+      }),
+    ]).then(([classesResponse, termsResponse, examNamesResponse, gradeScalesResponse]) => {
+      if (gradeScalesResponse.status === "fulfilled") {
+        setGradeScales(gradeScalesResponse.value.data?.data || []);
+      }
       if (classesResponse.status === "fulfilled") {
         setClasses(classesResponse.value.data?.data || []);
       }
@@ -107,6 +117,7 @@ const ExamPage = () => {
           exam_name_id: Number(values.exam_name_id),
           class_id: Number(classId),
           term_id: Number(values.term_id),
+          grade_scale_id: Number(values.grade_scale_id),
         })),
       };
       await axios.post(`${baseURL}/api/exam-schemes`, payload, {
@@ -234,6 +245,27 @@ const ExamPage = () => {
                         </Field>
                       </div>
                       <ErrorMessage name="term_id" component="div" className="text-danger field-error" />
+                    </div>
+
+                    <div className="field-row">
+                      <label htmlFor="grade_scale_id" className="form-label">
+                        <span className="label-dot" />
+                        Grade<span className="text-danger"> *</span>
+                      </label>
+                      <div className="icon-field">
+                        <span className="icon">
+                          <Icon icon="solar:medal-ribbons-star-bold-duotone" width="18" />
+                        </span>
+                        <Field as="select" name="grade_scale_id" id="grade_scale_id" className="form-select">
+                          <option value="">Select Grade</option>
+                          {gradeScales.map((grade) => (
+                            <option key={grade.id} value={grade.id}>
+                              {grade.name}
+                            </option>
+                          ))}
+                        </Field>
+                      </div>
+                      <ErrorMessage name="grade_scale_id" component="div" className="text-danger field-error" />
                     </div>
 
                     <div className="actions">
