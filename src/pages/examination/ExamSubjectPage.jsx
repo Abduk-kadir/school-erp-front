@@ -294,7 +294,7 @@ const ExamSubjectPage = () => {
       setErrorMsg(`Subject is missing for Head ${missingSubject + 1} in ${subject.name}.`);
       return;
     }
-    const missingOrder = heads.findIndex(({ group }) => !group.sequence);
+    const missingOrder = heads.findIndex(({ group }) => group.component_id && !group.sequence);
     if (missingOrder !== -1) {
       setErrorMsg(`Select an order for Head ${missingOrder + 1} in ${subject.name}.`);
       return;
@@ -303,6 +303,15 @@ const ExamSubjectPage = () => {
       const row = group.sub_components.findIndex((sub) => !sub.sub_component_id);
       if (row !== -1) {
         setErrorMsg(`Select a sub head in Head ${headIndex + 1}, Sub Head ${row + 1} of ${subject.name}.`);
+        return;
+      }
+      const missingSubOrder = group.sub_components.findIndex(
+        (sub) => sub.sub_component_id && !sub.sequence
+      );
+      if (missingSubOrder !== -1) {
+        setErrorMsg(
+          `Select an order for Head ${headIndex + 1}, Sub Head ${missingSubOrder + 1} of ${subject.name}.`
+        );
         return;
       }
     }

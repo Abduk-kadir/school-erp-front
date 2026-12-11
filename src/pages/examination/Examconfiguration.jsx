@@ -92,12 +92,15 @@ const Examconfiguration = () => {
 
   const highestMaxCacheRef = useRef(new Map());
 
+  const toNumber = (value) => Number(value) || 0;
+
   const calcRatio = (maxPercent, total) => {
     const totalMarks = Number(total);
     if (maxPercent == null || !totalMarks) return "";
     return Number((maxPercent / totalMarks).toFixed(2));
   };
 
+  /** Same for separate Yes/No: marks × ratio → grade max using each part's total. */
   const withRatios = (row) =>
     row.mark_or_grade === 1 && row.max_percent != null
       ? {
@@ -152,8 +155,6 @@ const Examconfiguration = () => {
   };
 
   const toNumberOrEmpty = (value) => (value === "" ? "" : Number(value));
-
-  const toNumber = (value) => Number(value) || 0;
 
   const toFlag = (value) => (value === true || value === 1 || value === "1" ? 1 : 0);
 
@@ -343,7 +344,7 @@ const Examconfiguration = () => {
           setSubjectsComponents((prev) =>
             prev.map((row) =>
               row.mark_or_grade === 1 && row.grade_scale_id === gradeScaleId
-                ? { ...row, max_percent: maxPercent }
+                ? withRatios({ ...row, max_percent: maxPercent })
                 : row
             )
           );
@@ -461,7 +462,9 @@ const Examconfiguration = () => {
         const maxPercent = await fetchHighestMaxPercent(editRow.grade_scale_id);
         setSubjectsComponents((prev) =>
           prev.map((item) =>
-            item.subject_id === editRow.subject_id ? { ...item, max_percent: maxPercent } : item
+            item.subject_id === editRow.subject_id
+              ? withRatios({ ...item, max_percent: maxPercent })
+              : item
           )
         );
       } catch (err) {

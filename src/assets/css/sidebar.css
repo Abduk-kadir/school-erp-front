@@ -305,6 +305,68 @@
   font-weight: 700;
 }
 
+/* Keep theme toggle + staff photo inside header on mobile */
+@media (max-width: 991.98px) {
+  .dashboard-main .navbar-header {
+    height: auto;
+    min-height: 3.5rem;
+    max-height: none;
+    padding: 0.45rem 0.75rem;
+    overflow: hidden;
+  }
+
+  .dashboard-main .navbar-header > .row {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .dashboard-main .navbar-header > .row > .col-auto {
+    padding-left: 0;
+    padding-right: 0;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .dashboard-main .navbar-header > .row > .col-auto:last-child {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .dashboard-main .navbar-header .d-flex.flex-wrap {
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 0.4rem !important;
+  }
+
+  .dashboard-main .navbar-header .navbar-institute-name {
+    font-size: 0.92rem;
+    line-height: 1.2;
+    max-width: min(46vw, 9.5rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dashboard-main .navbar-header .w-40-px,
+  .dashboard-main .navbar-header .h-40-px {
+    width: 2rem !important;
+    height: 2rem !important;
+    flex-shrink: 0;
+  }
+
+  .dashboard-main .navbar-header .dropdown > button {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    line-height: 0;
+  }
+}
+
 /* ---------- Menu area ---------- */
 .sidebar-menu-area {
   height: calc(100vh - 72px);
