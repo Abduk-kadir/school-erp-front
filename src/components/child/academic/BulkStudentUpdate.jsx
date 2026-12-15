@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import axios from "axios";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import baseURL from "../../../utils/baseUrl";
@@ -9,36 +9,245 @@ import "../../../assets/css/studentBulkUpdate.css";
 const normalizeColumns = (cols) => {
   if (!Array.isArray(cols) || cols.length === 0) return [];
   if (typeof cols[0] === "string") {
-    return cols.map((c) => ({ key: c, label: c }));
+    return cols.map((c) => ({
+      key: c,
+      label: c.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase()),
+    }));
   }
   return cols.map((c) => ({
     key: c.name || c.key || c.column_name,
-    label: c.label || c.name || c.column_name,
+    label:
+      c.label ||
+      c.name ||
+      c.column_name ||
+      String(c.name || c.key || "").replace(/_/g, " "),
   }));
+};
+
+const isClassKey = (key) => String(key).toLowerCase() === "class";
+const isDivisionKey = (key) => String(key).toLowerCase() === "division";
+const isCastKey = (key) => String(key).toLowerCase() === "cast";
+const isGenderKey = (key) => String(key).toLowerCase() === "gender";
+const isStudentTypeKey = (key) => {
+  const k = String(key).toLowerCase();
+  return k === "student_type" || k === "studenttype";
+};
+
+const findGender = (genders, raw) => {
+  if (raw == null || raw === "") return null;
+  const text = String(raw).toLowerCase();
+  return (
+    genders.find(
+      (g) =>
+        String(g.id) === String(raw) ||
+        String(g.gender_name || "").toLowerCase() === text
+    ) || null
+  );
+};
+
+const findStudentType = (studentTypes, raw) => {
+  if (raw == null || raw === "") return null;
+  const text = String(raw).toLowerCase();
+  return (
+    studentTypes.find(
+      (t) =>
+        String(t.id) === String(raw) ||
+        String(t.studenttype || "").toLowerCase() === text
+    ) || null
+  );
+};
+
+const getDisplayValue = (
+  student,
+  key,
+  castes = [],
+  genders = [],
+  studentTypes = []
+) => {
+  if (isClassKey(key)) {
+    return (
+      student.classInfo?.class_name ??
+      student.class_name ??
+      student.class ??
+      ""
+    );
+  }
+  if (isDivisionKey(key)) {
+    return (
+      student.divisionInfo?.division_name ??
+      student.division_name ??
+      student.division ??
+      ""
+    );
+  }
+  if (isCastKey(key)) {
+    const castId = student.cast ?? student.cast_id;
+    const cast = castes.find(
+      (c) => String(c.id) === String(castId) || String(c.value) === String(castId)
+    );
+    return cast?.value ?? student.cast ?? "";
+  }
+  if (isGenderKey(key)) {
+    const gender = findGender(genders, student.gender ?? student.gender_id);
+    return gender?.gender_name ?? student.gender ?? "";
+  }
+  if (isStudentTypeKey(key)) {
+    const type = findStudentType(
+      studentTypes,
+      student.student_type ?? student.studenttype ?? student.studenttypeInfo?.id
+    );
+    return (
+      type?.studenttype ??
+      student.studenttypeInfo?.studenttype ??
+      student.student_type ??
+      student.studenttype ??
+      ""
+    );
+  }
+  const value = student?.[key];
+  return value == null ? "" : value;
+};
+
+const MultiChipSelect = ({
+  label,
+  options,
+  selected = [],
+  onChange,
+  optionLabel,
+  getOptionId = (o) => o?.key ?? o?.id ?? "",
+  icon,
+  disabled = false,
+}) => {
+  const selectedIds = (selected || []).filter(Boolean).map(String);
+  const available = options.filter(
+    (o) => !selectedIds.includes(String(getOptionId(o)))
+  );
+
+  const handleAdd = (e) => {
+    const val = e.target.value;
+    if (!val || selectedIds.includes(String(val))) return;
+    onChange([...selectedIds, String(val)]);
+    e.target.value = "";
+  };
+
+  const handleRemove = (val) => {
+    onChange(selectedIds.filter((v) => v !== String(val)));
+  };
+
+  const getLabel = (id) => {
+    const opt = options.find((o) => String(getOptionId(o)) === String(id));
+    return opt ? optionLabel(opt) : id;
+  };
+
+  return (
+    <div className="sbu-filter-field sbu-chip-field">
+      <label className="form-label">
+        <span className="label-dot" />
+        {label}
+      </label>
+      <div className={`chip-select-box${icon ? " has-icon" : ""}`}>
+        {icon && (
+          <span className="chip-select-icon">
+            <Icon icon={icon} width="16" />
+          </span>
+        )}
+        {selectedIds.map((val) => (
+          <span className="chip-item" key={val}>
+            {getLabel(val)}
+            <button
+              type="button"
+              className="chip-remove"
+              onClick={() => handleRemove(val)}
+              aria-label={`Remove ${getLabel(val)}`}
+            >
+              <Icon icon="solar:close-square-bold" width="14" />
+            </button>
+          </span>
+        ))}
+        <select
+          className="chip-select-input"
+          onChange={handleAdd}
+          value=""
+          disabled={disabled}
+        >
+          <option value="">+ Add</option>
+          {available.map((o) => (
+            <option key={getOptionId(o)} value={getOptionId(o)}>
+              {optionLabel(o)}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
 };
 
 const BulkStudentUpdate = () => {
   const [classes, setClasses] = useState([]);
   const [divisions, setDivisions] = useState([]);
+  const [castes, setCastes] = useState([]);
+  const [genders, setGenders] = useState([]);
+  const [studentTypes, setStudentTypes] = useState([]);
   const [students, setStudents] = useState([]);
   const [editableColumns, setEditableColumns] = useState([]);
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedDivision, setSelectedDivision] = useState("");
   const [selectedStudents, setSelectedStudents] = useState([]);
-  const [selectedColumns, setSelectedColumns] = useState([]);
+  const [fixedFieldKeys, setFixedFieldKeys] = useState([]);
+  const [updateFieldKeys, setUpdateFieldKeys] = useState([]);
 
   const [editedData, setEditedData] = useState({});
 
-  // No filter checked → show all fields; otherwise show only checked fields
-  const isColumnFilterActive = selectedColumns.length > 0;
-  const visibleColumns = isColumnFilterActive
-    ? editableColumns.filter((col) => selectedColumns.includes(col.key))
-    : editableColumns;
+  const columnMap = useMemo(() => {
+    const map = {};
+    editableColumns.forEach((col) => {
+      map[col.key] = col;
+    });
+    return map;
+  }, [editableColumns]);
+
+  const fixedColumns = useMemo(
+    () =>
+      fixedFieldKeys
+        .map((key) => columnMap[key])
+        .filter(Boolean),
+    [fixedFieldKeys, columnMap]
+  );
+
+  const updateColumns = useMemo(
+    () =>
+      updateFieldKeys
+        .map((key) => columnMap[key])
+        .filter(Boolean),
+    [updateFieldKeys, columnMap]
+  );
+
+  const tableColumns = useMemo(
+    () => [
+      ...fixedColumns.map((col) => ({ ...col, mode: "fixed" })),
+      ...updateColumns.map((col) => ({ ...col, mode: "update" })),
+    ],
+    [fixedColumns, updateColumns]
+  );
+
+  const fixedOptions = useMemo(
+    () =>
+      editableColumns.filter((col) => !updateFieldKeys.includes(col.key)),
+    [editableColumns, updateFieldKeys]
+  );
+
+  const updateOptions = useMemo(
+    () =>
+      editableColumns.filter((col) => !fixedFieldKeys.includes(col.key)),
+    [editableColumns, fixedFieldKeys]
+  );
 
   const headerCheckboxRef = useRef(null);
   const allSelected =
@@ -55,14 +264,23 @@ const BulkStudentUpdate = () => {
     const fetchInitialData = async () => {
       setLoadError(null);
       try {
-        const [classRes, divRes, colRes] = await Promise.all([
-          axios.get(`${baseURL}/api/classes`),
-          axios.get(`${baseURL}/api/divisions`),
-          axios.get(`${baseURL}/api/parmanent-personal-information/columns`),
-        ]);
+        const [classRes, divRes, castRes, genderRes, studentTypeRes, colRes] =
+          await Promise.all([
+            axios.get(`${baseURL}/api/classes`),
+            axios.get(`${baseURL}/api/divisions`),
+            axios.get(`${baseURL}/api/castes`),
+            axios.get(`${baseURL}/api/genders`),
+            axios.get(`${baseURL}/api/studenttypes`),
+            axios.get(`${baseURL}/api/parmanent-personal-information/columns`),
+          ]);
         if (cancelled) return;
-        setClasses(classRes?.data?.data || []);
-        setDivisions(divRes?.data?.data || []);
+        setClasses(classRes?.data?.data || classRes?.data || []);
+        setDivisions(divRes?.data?.data || divRes?.data || []);
+        setCastes(castRes?.data?.data || castRes?.data || []);
+        setGenders(genderRes?.data?.data || genderRes?.data || []);
+        setStudentTypes(
+          studentTypeRes?.data?.data || studentTypeRes?.data || []
+        );
         setEditableColumns(
           normalizeColumns(colRes?.data?.data || colRes?.data || [])
         );
@@ -77,9 +295,40 @@ const BulkStudentUpdate = () => {
     };
   }, []);
 
+  const pruneEditedData = useCallback((allowedKeys) => {
+    setEditedData((edits) => {
+      const cleaned = {};
+      Object.entries(edits).forEach(([regNo, fields]) => {
+        const next = {};
+        Object.entries(fields || {}).forEach(([key, value]) => {
+          if (allowedKeys.includes(key)) next[key] = value;
+        });
+        if (Object.keys(next).length > 0) cleaned[regNo] = next;
+      });
+      return cleaned;
+    });
+  }, []);
+
+  const handleFixedFieldsChange = (nextKeys) => {
+    setFixedFieldKeys(nextKeys);
+    setUpdateFieldKeys((prev) => prev.filter((k) => !nextKeys.includes(k)));
+  };
+
+  const handleUpdateFieldsChange = (nextKeys) => {
+    setUpdateFieldKeys(nextKeys);
+    setFixedFieldKeys((prev) => prev.filter((k) => !nextKeys.includes(k)));
+    pruneEditedData(nextKeys);
+  };
+
   const handleSearch = async () => {
+    setSuccessMsg("");
+    setErrorMsg("");
     if (!selectedClass && !selectedDivision) {
-      alert("Please select at least a class or division.");
+      setErrorMsg("Please select at least a class or division.");
+      return;
+    }
+    if (fixedFieldKeys.length === 0 && updateFieldKeys.length === 0) {
+      setErrorMsg("Please select at least one fixed or update field.");
       return;
     }
     setLoading(true);
@@ -99,7 +348,7 @@ const BulkStudentUpdate = () => {
       setEditedData({});
     } catch {
       setStudents([]);
-      alert("Could not load students. Try again.");
+      setErrorMsg("Could not load students. Try again.");
     } finally {
       setLoading(false);
     }
@@ -116,36 +365,6 @@ const BulkStudentUpdate = () => {
     );
   };
 
-  const handleColumnToggle = (key) => {
-    setSelectedColumns((prev) => {
-      if (prev.length === 0) {
-        return [key];
-      }
-      if (prev.includes(key)) {
-        const next = prev.filter((k) => k !== key);
-        if (next.length === 0) return [];
-        setEditedData((edits) => {
-          const cleaned = {};
-          Object.entries(edits).forEach(([regNo, fields]) => {
-            const { [key]: _removed, ...rest } = fields;
-            if (Object.keys(rest).length > 0) cleaned[regNo] = rest;
-          });
-          return cleaned;
-        });
-        return next;
-      }
-      return [...prev, key];
-    });
-  };
-
-  const handleShowAllColumns = () => {
-    setSelectedColumns([]);
-  };
-
-  const columnsForUpdate = isColumnFilterActive
-    ? selectedColumns
-    : editableColumns.map((c) => c.key);
-
   const handleFieldChange = (regNo, fieldKey, value) => {
     setEditedData((prev) => ({
       ...prev,
@@ -153,11 +372,38 @@ const BulkStudentUpdate = () => {
     }));
   };
 
+  const getEditableValue = (student, key) => {
+    const edited = editedData[student.reg_no]?.[key];
+    if (edited !== undefined) return edited;
+    if (isClassKey(key)) return student.class ?? "";
+    if (isDivisionKey(key)) return student.division ?? "";
+    if (isCastKey(key)) return student.cast ?? student.cast_id ?? "";
+    if (isGenderKey(key)) {
+      const gender = findGender(genders, student.gender ?? student.gender_id);
+      return gender?.id ?? student.gender ?? "";
+    }
+    if (isStudentTypeKey(key)) {
+      const type = findStudentType(
+        studentTypes,
+        student.student_type ?? student.studenttype ?? student.studenttypeInfo?.id
+      );
+      return type?.id ?? student.student_type ?? student.studenttype ?? "";
+    }
+    return student[key] ?? "";
+  };
+
   const handleBulkUpdate = async () => {
+    setSuccessMsg("");
+    setErrorMsg("");
     if (selectedStudents.length === 0) {
-      alert("Please select at least one student.");
+      setErrorMsg("Please select at least one student.");
       return;
     }
+    if (updateFieldKeys.length === 0) {
+      setErrorMsg("Please select at least one update field.");
+      return;
+    }
+
     const records = selectedStudents
       .map((id) => {
         const student = students.find((s) => s.id === id);
@@ -165,7 +411,7 @@ const BulkStudentUpdate = () => {
         const edits = editedData[student.reg_no];
         if (!edits) return null;
         const record = { reg_no: student.reg_no };
-        columnsForUpdate.forEach((key) => {
+        updateFieldKeys.forEach((key) => {
           const val = edits[key];
           if (val !== "" && val != null) record[key] = val;
         });
@@ -175,7 +421,7 @@ const BulkStudentUpdate = () => {
       .filter(Boolean);
 
     if (records.length === 0) {
-      alert("Enter at least one value for the selected students.");
+      setErrorMsg("Enter at least one value for the selected students.");
       return;
     }
 
@@ -187,9 +433,9 @@ const BulkStudentUpdate = () => {
         `${baseURL}/api/parmanent-personal-information/bulk-update`,
         { records }
       );
-      alert("Students updated successfully.");
       setEditedData({});
       await handleSearch();
+      setSuccessMsg("Students updated successfully.");
     } catch (err) {
       console.error("Bulk update failed", err);
       const msg =
@@ -197,7 +443,9 @@ const BulkStudentUpdate = () => {
         err?.response?.data?.error ||
         err?.message ||
         "Update failed. Please try again.";
-      alert(typeof msg === "string" ? msg : "Update failed. Please try again.");
+      setErrorMsg(
+        typeof msg === "string" ? msg : "Update failed. Please try again."
+      );
     } finally {
       setUpdating(false);
     }
@@ -205,6 +453,126 @@ const BulkStudentUpdate = () => {
 
   const showEmptyAfterSearch =
     hasSearched && !loading && students.length === 0;
+
+  const renderUpdateCell = (student, col) => {
+    const value = getEditableValue(student, col.key);
+
+    if (isClassKey(col.key)) {
+      return (
+        <select
+          className="sbu-cell-input sbu-cell-select"
+          value={value === null || value === undefined ? "" : String(value)}
+          onChange={(e) =>
+            handleFieldChange(student.reg_no, col.key, e.target.value)
+          }
+        >
+          <option value="">Select</option>
+          {classes.map((c) => (
+            <option key={c?.id ?? c?.class_name} value={String(c?.id ?? "")}>
+              {c?.class_name}
+            </option>
+          ))}
+        </select>
+      );
+    }
+
+    if (isDivisionKey(col.key)) {
+      return (
+        <select
+          className="sbu-cell-input sbu-cell-select"
+          value={value === null || value === undefined ? "" : String(value)}
+          onChange={(e) =>
+            handleFieldChange(student.reg_no, col.key, e.target.value)
+          }
+        >
+          <option value="">Select</option>
+          {divisions.map((d) => (
+            <option
+              key={d?.id ?? d?.division_name}
+              value={String(d?.id ?? "")}
+            >
+              {d?.division_name}
+            </option>
+          ))}
+        </select>
+      );
+    }
+
+    if (isCastKey(col.key)) {
+      return (
+        <select
+          className="sbu-cell-input sbu-cell-select"
+          value={value === null || value === undefined ? "" : String(value)}
+          onChange={(e) =>
+            handleFieldChange(student.reg_no, col.key, e.target.value)
+          }
+        >
+          <option value="">Select</option>
+          {castes.map((c) => (
+            <option key={c?.id ?? c?.value} value={String(c?.id ?? "")}>
+              {c?.value}
+            </option>
+          ))}
+        </select>
+      );
+    }
+
+    if (isGenderKey(col.key)) {
+      return (
+        <select
+          className="sbu-cell-input sbu-cell-select"
+          value={value === null || value === undefined ? "" : String(value)}
+          onChange={(e) =>
+            handleFieldChange(student.reg_no, col.key, e.target.value)
+          }
+        >
+          <option value="">Select</option>
+          {genders.map((g) => (
+            <option
+              key={g?.id ?? g?.gender_name}
+              value={String(g?.id ?? "")}
+            >
+              {g?.gender_name}
+            </option>
+          ))}
+        </select>
+      );
+    }
+
+    if (isStudentTypeKey(col.key)) {
+      return (
+        <select
+          className="sbu-cell-input sbu-cell-select"
+          value={value === null || value === undefined ? "" : String(value)}
+          onChange={(e) =>
+            handleFieldChange(student.reg_no, col.key, e.target.value)
+          }
+        >
+          <option value="">Select</option>
+          {studentTypes.map((t) => (
+            <option
+              key={t?.id ?? t?.studenttype}
+              value={String(t?.id ?? "")}
+            >
+              {t?.studenttype}
+            </option>
+          ))}
+        </select>
+      );
+    }
+
+    return (
+      <input
+        type="text"
+        className="sbu-cell-input"
+        placeholder={col.label}
+        value={value}
+        onChange={(e) =>
+          handleFieldChange(student.reg_no, col.key, e.target.value)
+        }
+      />
+    );
+  };
 
   return (
     <div className="chfi-wrapper sbu-page d-flex flex-column gap-3 pb-2">
@@ -226,16 +594,16 @@ const BulkStudentUpdate = () => {
               <Icon icon="solar:filter-bold-duotone" width="22" />
             </span>
             <div>
-              <h5 className="card-title">Find Students</h5>
+              <h5 className="card-title">Student Details Bulk Update</h5>
             </div>
           </div>
         </div>
         <div className="card-body">
-          <div className="sbu-filter-grid">
+          <div className="chfi-root sbu-filter-grid sbu-filter-grid--fields">
             <div className="sbu-filter-field">
               <label className="form-label">
                 <span className="label-dot" />
-                Class
+                Class Name
               </label>
               <div className="icon-field">
                 <span className="icon">
@@ -262,7 +630,7 @@ const BulkStudentUpdate = () => {
             <div className="sbu-filter-field">
               <label className="form-label">
                 <span className="label-dot" />
-                Division
+                Division Name
               </label>
               <div className="icon-field">
                 <span className="icon">
@@ -285,6 +653,26 @@ const BulkStudentUpdate = () => {
                 </select>
               </div>
             </div>
+
+            <MultiChipSelect
+              label="Fixed Fields"
+              options={fixedOptions}
+              selected={fixedFieldKeys}
+              onChange={handleFixedFieldsChange}
+              getOptionId={(o) => o.key}
+              optionLabel={(o) => o.label}
+              icon="solar:lock-keyhole-bold-duotone"
+            />
+
+            <MultiChipSelect
+              label="Updates Fields"
+              options={updateOptions}
+              selected={updateFieldKeys}
+              onChange={handleUpdateFieldsChange}
+              getOptionId={(o) => o.key}
+              optionLabel={(o) => o.label}
+              icon="solar:pen-new-square-bold-duotone"
+            />
 
             <div className="sbu-filter-field sbu-filter-action">
               <button
@@ -309,6 +697,37 @@ const BulkStudentUpdate = () => {
           </div>
         </div>
       </section>
+
+      {(successMsg || errorMsg) && (
+        <div className="sbu-table-alerts">
+          {successMsg && (
+            <div
+              className="alert alert-success alert-dismissible fade show mb-0"
+              role="alert"
+            >
+              {successMsg}
+              <button
+                type="button"
+                className="btn-close"
+                onClick={() => setSuccessMsg("")}
+              />
+            </div>
+          )}
+          {errorMsg && (
+            <div
+              className="alert alert-danger alert-dismissible fade show mb-0"
+              role="alert"
+            >
+              {errorMsg}
+              <button
+                type="button"
+                className="btn-close"
+                onClick={() => setErrorMsg("")}
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       {loading && students.length === 0 && hasSearched && (
         <section className="chfi-card" aria-label="Loading students">
@@ -340,7 +759,10 @@ const BulkStudentUpdate = () => {
                       {selectedStudents.length} selected
                     </span>
                     <span className="sbu-stat-pill">
-                      {visibleColumns.length} columns
+                      {fixedColumns.length} fixed
+                    </span>
+                    <span className="sbu-stat-pill">
+                      {updateColumns.length} update
                     </span>
                   </div>
                 </div>
@@ -349,7 +771,11 @@ const BulkStudentUpdate = () => {
                 type="button"
                 className="sbu-save-btn"
                 onClick={handleBulkUpdate}
-                disabled={updating || selectedStudents.length === 0}
+                disabled={
+                  updating ||
+                  selectedStudents.length === 0 ||
+                  updateFieldKeys.length === 0
+                }
               >
                 {updating ? (
                   <>
@@ -359,119 +785,92 @@ const BulkStudentUpdate = () => {
                 ) : (
                   <>
                     <Icon icon="solar:diskette-bold-duotone" width="18" />
-                    Save changes ({selectedStudents.length})
+                    Save
                   </>
                 )}
               </button>
             </div>
           </div>
           <div className="card-body">
-            {editableColumns.length > 0 && (
-              <div className="sbu-column-filter">
-                <div className="sbu-column-filter-head">
-                  <label className="form-label mb-0">
-                    <span className="label-dot" />
-                    Filter columns
-                  </label>
-                  <button
-                    type="button"
-                    className="sbu-column-clear"
-                    onClick={handleShowAllColumns}
-                    disabled={!isColumnFilterActive}
-                  >
-                    Show all fields
-                  </button>
-                </div>
-                <div className="sbu-column-grid">
-                  {editableColumns.map((col) => (
-                    <label key={col.key} className="sbu-column-check">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
-                        checked={selectedColumns.includes(col.key)}
-                        onChange={() => handleColumnToggle(col.key)}
-                      />
-                      <span>{col.label}</span>
-                    </label>
-                  ))}
-                </div>
-                <p className="sbu-column-hint">
-                  {isColumnFilterActive
-                    ? "Showing selected fields only. Uncheck all or click Show all fields to see every column."
-                    : "All fields are shown. Check a field to filter the table to that column."}
-                </p>
-              </div>
-            )}
-            {updating && <Loader message="Updating students..." />}
-            <div className="sbu-table-wrap">
-              <table className="table sbu-table mb-0 align-middle">
-                <thead>
-                  <tr>
-                    <th scope="col" className="sbu-check-col">
-                      <input
-                        ref={headerCheckboxRef}
-                        type="checkbox"
-                        className="form-check-input"
-                        checked={allSelected}
-                        onChange={handleSelectAll}
-                        aria-label="Select all rows"
-                      />
-                    </th>
-                    <th scope="col">Reg No</th>
-                    {visibleColumns.map((col) => (
-                      <th key={col.key} scope="col">
-                        {col.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {students.map((student) => {
-                    const isSelected = selectedStudents.includes(student.id);
-                    return (
-                      <tr
-                        key={student.id}
-                        className={isSelected ? "table-success" : undefined}
-                      >
-                        <td className="sbu-check-col">
+            {tableColumns.length === 0 ? (
+              <p className="sbu-column-hint mb-0">
+                Select fixed and/or update fields above, then search again to
+                build the table.
+              </p>
+            ) : (
+              <>
+                {updating && <Loader message="Updating students..." />}
+                <div className="sbu-table-wrap">
+                  <table className="table sbu-table mb-0 align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col" className="sbu-check-col">
                           <input
+                            ref={headerCheckboxRef}
                             type="checkbox"
                             className="form-check-input"
-                            checked={isSelected}
-                            onChange={() => handleSelectStudent(student.id)}
-                            aria-label={`Select ${student.reg_no}`}
+                            checked={allSelected}
+                            onChange={handleSelectAll}
+                            aria-label="Select all rows"
                           />
-                        </td>
-                        <td className="fw-medium text-nowrap">
-                          {student.reg_no}
-                        </td>
-                        {visibleColumns.map((col) => (
-                          <td key={col.key}>
-                            <input
-                              type="text"
-                              className="sbu-cell-input"
-                              placeholder={col.label}
-                              value={
-                                editedData[student.reg_no]?.[col.key] ??
-                                student[col.key] ??
-                                ""
-                              }
-                              onChange={(e) =>
-                                handleFieldChange(
-                                  student.reg_no,
-                                  col.key,
-                                  e.target.value
-                                )
-                              }
-                            />
-                          </td>
+                        </th>
+                        {tableColumns.map((col) => (
+                          <th key={`${col.mode}-${col.key}`} scope="col">
+                            {col.label}
+                          </th>
                         ))}
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody>
+                      {students.map((student) => {
+                        const isSelected = selectedStudents.includes(
+                          student.id
+                        );
+                        return (
+                          <tr
+                            key={student.id}
+                            className={
+                              isSelected ? "table-success" : undefined
+                            }
+                          >
+                            <td className="sbu-check-col">
+                              <input
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={isSelected}
+                                onChange={() =>
+                                  handleSelectStudent(student.id)
+                                }
+                                aria-label={`Select ${student.reg_no}`}
+                              />
+                            </td>
+                            {tableColumns.map((col) => (
+                              <td key={`${col.mode}-${col.key}`}>
+                                {col.mode === "fixed" ? (
+                                  <span className="sbu-fixed-cell">
+                                    {String(
+                                      getDisplayValue(
+                                        student,
+                                        col.key,
+                                        castes,
+                                        genders,
+                                        studentTypes
+                                      ) ?? ""
+                                    )}
+                                  </span>
+                                ) : (
+                                  renderUpdateCell(student, col)
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
         </section>
       )}
