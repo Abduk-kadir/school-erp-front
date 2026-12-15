@@ -20,15 +20,16 @@ const GenericTableDataLayer = ({
   onEdit,
   onDelete,
   onAssignClass,
+  onAssignRfid,
 }) => {
   const [viewUrl, setViewUrl] = useState(null);
   const tableRef = useRef(null);
   const datatableRef = useRef(null);
-  const callbacksRef = useRef({ onEdit, onDelete, onAssignClass });
+  const callbacksRef = useRef({ onEdit, onDelete, onAssignClass, onAssignRfid });
 
   useEffect(() => {
-    callbacksRef.current = { onEdit, onDelete, onAssignClass };
-  }, [onEdit, onDelete, onAssignClass]);
+    callbacksRef.current = { onEdit, onDelete, onAssignClass, onAssignRfid };
+  }, [onEdit, onDelete, onAssignClass, onAssignRfid]);
 
   useEffect(() => {
     if (!tableRef.current) return;
@@ -66,7 +67,14 @@ const GenericTableDataLayer = ({
 
     $table.on("click", ".table-action-assign-class", function () {
       const id = $(this).data("id");
-      callbacksRef.current.onAssignClass?.(id, datatableRef.current);
+      const rowData = datatableRef.current?.row($(this).closest("tr")).data();
+      callbacksRef.current.onAssignClass?.(id, rowData, datatableRef.current);
+    });
+
+    $table.on("click", ".table-action-assign-rfid", function () {
+      const id = $(this).data("id");
+      const rowData = datatableRef.current?.row($(this).closest("tr")).data();
+      callbacksRef.current.onAssignRfid?.(id, rowData, datatableRef.current);
     });
 
     return () => {
@@ -74,6 +82,7 @@ const GenericTableDataLayer = ({
       $table.off("click", ".table-action-edit");
       $table.off("click", ".table-action-delete");
       $table.off("click", ".table-action-assign-class");
+      $table.off("click", ".table-action-assign-rfid");
       if (datatableRef.current) {
         // Keep the <table> node so React can remount cleanly next time
         datatableRef.current.destroy();
