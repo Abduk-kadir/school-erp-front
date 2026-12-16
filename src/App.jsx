@@ -346,14 +346,10 @@ function App() {
       <Suspense fallback={routeFallback}>
         <Routes>
           <Route>
-            <Route
-              path="/"
-              element={
-                !user ? <Navigate to="/dashboard" replace /> : <LoginPage />
-              }
-            />
+          <Route path="/" element={<Navigate to="/student-login" replace />} />
             <Route path="/registration" element={<Registration />} />
             <Route path="/staff-registration" element={<StaffRegistrationPage />} />
+            <Route path="/student-login" element={<LoginPage />} />
             <Route path="/login" element={<StaffLoginPage />} />
             <Route
               path="/personal-information"

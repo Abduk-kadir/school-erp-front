@@ -8,12 +8,26 @@ import Loader from "../../../helper/Loader";
 import "../../../assets/css/mastercom.css";
 import "../../../assets/css/academicOfflineFeeReport.css";
 
+const pad2 = (n) => String(n).padStart(2, "0");
+
+const getTodayDate = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
+
+/** API keeps YYYY-MM-DD; UI shows DD/MM/YYYY. */
+const isoToDisplayDMY = (iso) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+};
+
 const initialValues = {
   class: "",
   division: "",
-  date: "",
-  subject:"",
-  staff:"",
+  date: getTodayDate(),
+  subject: "",
+  staff: "",
 };
 
 const validationSchema = (isSubjectwise) =>
@@ -32,25 +46,22 @@ const validationSchema = (isSubjectwise) =>
 const getStudentKey = (student) =>
   student?.id ?? student?.reg_no ?? student?.registration_no;
 
-const pad2 = (n) => String(n).padStart(2, "0");
-
 const getCurrentTime = () => {
   const d = new Date();
   return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
 };
 
-const getTodayDate = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const hasInTime = (value) => {
+  if (value == null) return false;
+  const raw = String(value).trim();
+  return raw !== "" && raw !== "00:00:00";
 };
 
-const EMPTY_TIME = "00:00:00";
-
-const buildAttendanceRecord = (student, status, attendanceDate) => ({
+const buildAttendanceRecord = (student, attendanceDate, existing) => ({
   reg_no: student?.reg_no,
   attendance_date: attendanceDate || getTodayDate(),
-  in_time: status === "present" ? getCurrentTime() : EMPTY_TIME,
-  out_time: EMPTY_TIME,
+  in_time: hasInTime(existing?.in_time) ? existing.in_time : getCurrentTime(),
+  out_time: existing?.out_time ?? null,
   in_time_notification_flag: 0,
   out_time_notification_flag: 0,
 });
@@ -82,12 +93,14 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
   const [staffs, setStaffs] = useState([])
   const [hasSearched, setHasSearched] = useState(false);
   const [attendance, setAttendance] = useState({});
+  const [existingAttendance, setExistingAttendance] = useState({});
   const [bulkMark, setBulkMark] = useState("");
-  const [attendanceDate, setAttendanceDate] = useState("");
+  const [attendanceDate, setAttendanceDate] = useState(getTodayDate);
   const [lectureSubjectId, setLectureSubjectId] = useState("");
   const [lectureStaffId, setLectureStaffId] = useState("");
   const [saving, setSaving] = useState(false);
   const formValuesRef = useRef(initialValues);
+  const nativeDateRef = useRef(null);
 
   useEffect(() => {
     const fetchDropdowns = async () => {
@@ -131,20 +144,19 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
       setSearching(true);
       setHasSearched(true);
       let res;
-      if(isSubjectwise){
+      if (isSubjectwise) {
         res = await axios.get(
           `${baseURL}/api/attendance-lecturewise/get-student`,
           {
             params: {
               classId: values.class,
               division: values.division,
-              subject:values.subject
+              subject: values.subject,
             },
           }
         );
-
-      }else{
-         res = await axios.get(
+      } else {
+        res = await axios.get(
           `${baseURL}/api/parmanent-personal-information`,
           {
             params: {
@@ -153,23 +165,83 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
             },
           }
         );
-
       }
 
-      const list = res?.data?.data || [];
-      setStudents(Array.isArray(list) ? list : []);
-      setAttendance({});
-      setBulkMark("");
+      const list = Array.isArray(res?.data?.data) ? res.data.data : [];
+      setStudents(list);
+
+      const saveDate = values.date || getTodayDate();
+      let nextAttendance = {};
+      let nextExisting = {};
+
+      if (!isSubjectwise && list.length > 0) {
+        const className =
+          classes.find((c) => String(c?.id) === String(values.class))
+            ?.class_name ?? values.class;
+        const divisionName =
+          divisions.find((d) => String(d?.id) === String(values.division))
+            ?.division_name ?? values.division;
+
+        try {
+          const existingRes = await axios.get(
+            `${baseURL}/api/in-out-attendance/reports/detail`,
+            {
+              params: {
+                className,
+                divisionId: divisionName,
+                date: saveDate,
+                start: 0,
+                length: 1000,
+              },
+            }
+          );
+          const existingRows = Array.isArray(existingRes?.data?.data)
+            ? existingRes.data.data
+            : [];
+
+          existingRows.forEach((row) => {
+            if (!hasInTime(row?.in_time) || row?.reg_no == null) return;
+            nextExisting[String(row.reg_no)] = {
+              in_time: row.in_time,
+              out_time: row.out_time ?? null,
+            };
+          });
+
+          list.forEach((student) => {
+            const key = getStudentKey(student);
+            if (key == null) return;
+            if (nextExisting[String(student?.reg_no)]) {
+              nextAttendance[key] = "present";
+            }
+          });
+        } catch (existingError) {
+          console.error("Failed to load existing attendance", existingError);
+        }
+      }
+
+      setExistingAttendance(nextExisting);
+      setAttendance(nextAttendance);
+      const allPresent =
+        list.length > 0 &&
+        list.every((s) => {
+          const key = getStudentKey(s);
+          return key != null && nextAttendance[key] === "present";
+        });
+      setBulkMark(allPresent ? "present" : "");
+
       if (isSubjectwise) {
         setLectureSubjectId(values.subject);
         setLectureStaffId(values.staff);
         setAttendanceDate(values.date);
       } else {
-        setAttendanceDate(values.date || getTodayDate());
+        setAttendanceDate(saveDate);
       }
     } catch (error) {
       console.error("Take attendance search failed:", error);
       setStudents([]);
+      setAttendance({});
+      setExistingAttendance({});
+      setBulkMark("");
     } finally {
       setSearching(false);
     }
@@ -228,7 +300,11 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
             lectureStaffId
           );
         }
-        return buildAttendanceRecord(s, status, saveDate);
+        return buildAttendanceRecord(
+          s,
+          saveDate,
+          existingAttendance[String(s?.reg_no)]
+        );
       })
       .filter((r) => r && r.reg_no != null);
 
@@ -244,8 +320,19 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
         ? `${baseURL}/api/attendance-lecturewise`
         : `${baseURL}/api/in-out-attendance`;
       await axios.post(saveUrl, payload);
-      setAttendance({});
-      setBulkMark("");
+      if (!isSubjectwise) {
+        setExistingAttendance((prev) => {
+          const next = { ...prev };
+          payload.forEach((row) => {
+            if (row?.reg_no == null) return;
+            next[String(row.reg_no)] = {
+              in_time: row.in_time,
+              out_time: row.out_time ?? null,
+            };
+          });
+          return next;
+        });
+      }
       alert(`Attendance saved successfully (${payload.length} records)`);
     } catch (error) {
       console.error("Save attendance failed:", error);
@@ -382,22 +469,42 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
                     )
                   }
 
-                  <div className="col-sm-6 col-lg-3">
+                  <div className="col-sm-6 col-lg-3 report-filter-field">
                     <label className="form-label mb-1">
                       Date
                       {isSubjectwise && <span className="text-danger"> *</span>}
                     </label>
-                    <div className="icon-field">
+                    <div className="icon-field report-date-dmy">
                       <span className="icon">
                         <Icon icon="solar:calendar-bold-duotone" width="18" />
                       </span>
-                      <Field
-                        type="date"
-                        name="date"
+                      <input
                         className="form-control"
+                        type="text"
+                        readOnly
+                        value={
+                          values.date
+                            ? isoToDisplayDMY(values.date)
+                            : "Select Date"
+                        }
+                        onClick={() => {
+                          const el = nativeDateRef.current;
+                          if (!el) return;
+                          if (typeof el.showPicker === "function") el.showPicker();
+                          else el.click();
+                        }}
+                      />
+                      <input
+                        ref={nativeDateRef}
+                        className="report-date-native"
+                        type="date"
+                        value={values.date || getTodayDate()}
+                        tabIndex={-1}
+                        aria-hidden="true"
                         onChange={(e) => {
-                          setAttendanceDate(e.target.value);
-                          setFieldValue("date", e.target.value);
+                          const next = e.target.value || getTodayDate();
+                          setAttendanceDate(next);
+                          setFieldValue("date", next);
                         }}
                       />
                     </div>
