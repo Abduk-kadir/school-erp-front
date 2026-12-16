@@ -12,6 +12,62 @@ const formatSectionTitle = (section) =>
     .replace(/[_-]+/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
+const getHeaderValue = (headers, name) => {
+  if (!headers) return "";
+  if (typeof headers.get === "function") {
+    return headers.get(name) || headers.get(name.toLowerCase()) || "";
+  }
+  const key = Object.keys(headers).find(
+    (k) => k.toLowerCase() === name.toLowerCase()
+  );
+  return key ? headers[key] : "";
+};
+
+const getFilenameFromHeaders = (headers, fallback) => {
+  const disposition = getHeaderValue(headers, "content-disposition");
+  if (!disposition) return fallback;
+
+  const utf8Match = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim().replace(/^"|"$/g, ""));
+    } catch {
+      return utf8Match[1].trim().replace(/^"|"$/g, "");
+    }
+  }
+
+  const plainMatch = /filename\s*=\s*"([^"]+)"|filename\s*=\s*([^;]+)/i.exec(
+    disposition
+  );
+  const raw = (plainMatch?.[1] || plainMatch?.[2] || "").trim();
+  return raw ? raw.replace(/^"|"$/g, "") : fallback;
+};
+
+const buildDownloadFilename = (values, classes, divisions) => {
+  const className = classes.find(
+    (c) => String(c.id) === String(values.class_id)
+  )?.class_name;
+  const divisionName = divisions.find(
+    (d) => String(d.id) === String(values.division_id)
+  )?.division_name;
+
+  const parts = ["All_Students"];
+  if (className) parts.push(`Class_${className}`);
+  if (divisionName) parts.push(`Division_${divisionName}`);
+
+  return `${parts.join("_")}.xlsx`;
+};
+
+const parseBlobErrorMessage = async (blob, fallback = "Download failed") => {
+  try {
+    const text = await blob.text();
+    const json = JSON.parse(text);
+    return json?.message || fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 const SectionSelectAll = ({ section, columns, values, setFieldValue }) => {
   const inputRef = useRef(null);
   const selectedCount = columns.filter((col) => values[section]?.[col]).length;
@@ -55,6 +111,7 @@ const DownloadStudentData = () => {
   const [divisions, setDivisions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [downloadMessage, setDownloadMessage] = useState(null); // { type: 'success' | 'error', text: string }
   const [importing, setImporting] = useState(false);
   const [importingPhotos, setImportingPhotos] = useState(false);
   const [importMessage, setImportMessage] = useState(null); // { type: 'success' | 'error', text: string }
@@ -126,6 +183,8 @@ const DownloadStudentData = () => {
   const handleSubmit = async (values) => {
     try {
       setDownloading(true);
+      setDownloadMessage(null);
+
       const body = {
         class_id: values.class_id,
         division_id: values.division_id,
@@ -141,16 +200,43 @@ const DownloadStudentData = () => {
         { responseType: "blob" }
       );
 
+      const contentType = getHeaderValue(response.headers, "content-type");
+      if (contentType.includes("application/json")) {
+        const message = await parseBlobErrorMessage(
+          response.data,
+          "No student data found"
+        );
+        setDownloadMessage({ type: "error", text: message });
+        return;
+      }
+
+      const filename = getFilenameFromHeaders(
+        response.headers,
+        buildDownloadFilename(values, classes, divisions)
+      );
+
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "All_Students_Selected_Columns.xlsx");
+      link.setAttribute("download", filename);
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Error downloading Excel:", err);
+      let message = "Error downloading Excel";
+      const data = err?.response?.data;
+
+      if (data instanceof Blob) {
+        message = await parseBlobErrorMessage(data, message);
+      } else if (data?.message) {
+        message = data.message;
+      } else if (err?.message) {
+        message = err.message;
+      }
+
+      setDownloadMessage({ type: "error", text: message });
     } finally {
       setDownloading(false);
     }
@@ -498,6 +584,11 @@ const DownloadStudentData = () => {
                 </div>
 
                 <div className="dsd-header-actions">
+                  {downloadMessage?.type === "error" && (
+                    <span className="dsd-import-message dsd-import-message-error">
+                      {downloadMessage.text}
+                    </span>
+                  )}
                   <button
                     className="dsd-header-action-btn"
                     type="submit"
