@@ -14,9 +14,24 @@ const buildFileUrl = (path) => {
   return path.startsWith("http") ? path : `${baseURL}${path}`;
 };
 
+/** API keeps YYYY-MM-DD; UI label shows DD/MM/YYYY. */
+const isoToDisplayDMY = (iso) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+};
+
+const openNativeDatePicker = (inputEl) => {
+  if (!inputEl) return;
+  if (typeof inputEl.showPicker === "function") inputEl.showPicker();
+  else inputEl.click();
+};
+
 const AllTypeNotficationDataTable = ({ url, columns, pdfUrl, excelUrl }) => {
   const tableRef = useRef(null);
   const datatableRef = useRef(null);
+  const nativeFromDateRef = useRef(null);
+  const nativeToDateRef = useRef(null);
   const [classes, setClasses] = useState([]);
   const [divisions, setDivisions] = useState([]);
   const [batches, setBatches] = useState([]);
@@ -177,14 +192,24 @@ const AllTypeNotficationDataTable = ({ url, columns, pdfUrl, excelUrl }) => {
                   <span className="label-dot" />
                   From date
                 </label>
-                <div className="icon-field">
+                <div className="icon-field report-date-dmy">
                   <span className="icon">
                     <Icon icon="solar:calendar-bold-duotone" width="18" />
                   </span>
                   <input
                     className="form-control"
+                    type="text"
+                    readOnly
+                    value={fromDate ? isoToDisplayDMY(fromDate) : "Select Date"}
+                    onClick={() => openNativeDatePicker(nativeFromDateRef.current)}
+                  />
+                  <input
+                    ref={nativeFromDateRef}
+                    className="report-date-native"
                     type="date"
                     value={fromDate}
+                    tabIndex={-1}
+                    aria-hidden="true"
                     onChange={(e) => setFromDate(e.target.value)}
                   />
                 </div>
@@ -195,14 +220,24 @@ const AllTypeNotficationDataTable = ({ url, columns, pdfUrl, excelUrl }) => {
                   <span className="label-dot" />
                   To date
                 </label>
-                <div className="icon-field">
+                <div className="icon-field report-date-dmy">
                   <span className="icon">
                     <Icon icon="solar:calendar-bold-duotone" width="18" />
                   </span>
                   <input
                     className="form-control"
+                    type="text"
+                    readOnly
+                    value={toDate ? isoToDisplayDMY(toDate) : "Select Date"}
+                    onClick={() => openNativeDatePicker(nativeToDateRef.current)}
+                  />
+                  <input
+                    ref={nativeToDateRef}
+                    className="report-date-native"
                     type="date"
                     value={toDate}
+                    tabIndex={-1}
+                    aria-hidden="true"
                     onChange={(e) => setToDate(e.target.value)}
                   />
                 </div>
