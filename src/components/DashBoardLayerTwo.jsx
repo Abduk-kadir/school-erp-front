@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import baseURL from "../utils/baseUrl";
+import DocumentViewer from "./child/DocumentViewer";
 import "../assets/css/studentParentDashboard.css";
-import {useState,useEffect} from "react";
-import {onMessageListener} from "../services/fcmService";
 
 const DASHBOARD_CARDS = [
   {
@@ -10,140 +12,253 @@ const DASHBOARD_CARDS = [
     label: "Dues fees",
     icon: "solar:wallet-money-bold-duotone",
     accent: "spd-accent-emerald",
-    stat: "800",
-    statHint: "Total due (₹)",
   },
   {
     slug: "attendance",
     label: "Attendance",
     icon: "solar:clipboard-check-bold-duotone",
     accent: "spd-accent-sky",
-    stat: "92%",
-    statHint: "This month",
   },
   {
     slug: "student-diary",
     label: "Diary",
     icon: "solar:notebook-bookmark-bold-duotone",
     accent: "spd-accent-rose",
-    stat: "200",
-    statHint: "Total",
+    statKey: "diarystat",
   },
   {
     slug: "notification",
     label: "Notification",
     icon: "solar:bell-bing-bold-duotone",
     accent: "spd-accent-violet",
-    stat: "200",
-    statHint: "Total",
+    statKey: "notificationstat",
   },
   {
     slug: "timetable",
     label: "TimeTable",
     icon: "solar:calendar-mark-bold-duotone",
     accent: "spd-accent-amber",
-    stat: "8",
-    statHint: "Periods today",
+    statKey: "timetablestat",
   },
   {
     slug: "assignment",
     label: "Assignment",
     icon: "solar:document-text-bold-duotone",
     accent: "spd-accent-lime",
-    stat: "5",
-    statHint: "Pending",
+    statKey: "assignmentstat",
   },
   {
     slug: "notes",
     label: "Notes",
     icon: "solar:notebook-bold-duotone",
     accent: "spd-accent-cyan",
-    stat: "12",
-    statHint: "Subjects",
+    statKey: "notesstat",
   },
   {
     slug: "event",
     label: "Event",
     icon: "solar:calendar-date-bold-duotone",
     accent: "spd-accent-orange",
-    stat: "3",
-    statHint: "Upcoming",
+    statKey: "eventstat",
   },
   {
     slug: "holiday",
     label: "Holiday",
     icon: "solar:palms-bold-duotone",
     accent: "spd-accent-teal",
-    stat: "15",
-    statHint: "Days this term",
+    statKey: "holidaystat",
+  },
+  {
+    slug: "periodic-test",
+    label: "PeriodicTest",
+    icon: "solar:checklist-bold-duotone",
+    accent: "spd-accent-violet",
   },
   {
     slug: "about-school",
     label: "About School",
     icon: "solar:buildings-2-bold-duotone",
     accent: "spd-accent-slate",
-    stat: "25+",
-    statHint: "Years of excellence",
   },
   {
     slug: "profile",
     label: "Profile",
     icon: "solar:user-circle-bold-duotone",
     accent: "spd-accent-indigo",
-    stat: "100%",
-    statHint: "Profile complete",
   },
   {
     slug: "emergency-contact",
     label: "Emergency call to Institute",
     icon: "solar:phone-calling-bold-duotone",
     accent: "spd-accent-red",
-    stat: "24×7",
-    statHint: "Tap to call",
   },
 ];
 
+const getStudentPhotoUrl = (photoUrl) => {
+  if (!photoUrl) return null;
+  if (/^https?:\/\//i.test(photoUrl)) return photoUrl;
+  if (photoUrl.startsWith("/")) return `${baseURL}${photoUrl}`;
+  return `${baseURL}/uploads/students/photoandsignature/${photoUrl}`;
+};
+
 const DashBoardLayerTwo = () => {
-   
+  const [student, setStudent] = useState(null);
+  const [school, setSchool] = useState(null);
+  const [dashboardStats, setDashboardStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [photoViewerUrl, setPhotoViewerUrl] = useState(null);
+
+  useEffect(() => {
+    const reg_no = localStorage.getItem("reg_no");
+    const token = localStorage.getItem("token");
+
+    if (!reg_no) {
+      setLoading(false);
+      return;
+    }
+
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    const loadDashboard = async () => {
+      setLoading(true);
+      try {
+        const studentRes = await axios.get(
+          `${baseURL}/api/parmanent-personal-information/reg/${reg_no}`,
+          { headers }
+        );
+        const studentData = studentRes?.data?.data ?? null;
+        setStudent(studentData);
+
+        const classId = studentData?.class;
+        if (classId != null) {
+          const schoolRes = await axios.get(
+            `${baseURL}/api/classwise-institute`,
+            { params: { classid: classId }, headers }
+          );
+          const firstSchool = schoolRes?.data?.data?.[0] ?? null;
+          setSchool(firstSchool);
+        } else {
+          setSchool(null);
+        }
+      } catch (error) {
+        console.error("Failed to load student dashboard header", error);
+        setStudent(null);
+        setSchool(null);
+      } finally {
+        setLoading(false);
+      }
+
+      try {
+        const statsRes = await axios.get(
+          `${baseURL}/api/student-dashboard/${reg_no}`,
+          { headers }
+        );
+        setDashboardStats(statsRes?.data?.data ?? null);
+      } catch (error) {
+        console.error("Failed to load student dashboard stats", error);
+        setDashboardStats(null);
+      }
+    };
+
+    loadDashboard();
+  }, []);
+
+  const studentName = student
+    ? [student.first_name, student.last_name].filter(Boolean).join(" ")
+    : "";
+  const classLabel =
+    student?.class_name || student?.classInfo?.class_name || "—";
+  const divisionLabel =
+    student?.division_name || student?.divisionInfo?.division_name || "—";
+  const photoUrl = getStudentPhotoUrl(student?.photo_url);
+
   return (
     <section className="student-parent-dashboard">
-      <header className="student-parent-dashboard__header">
-        <h1 className="student-parent-dashboard__title">Student portal</h1>
-        <p className="student-parent-dashboard__subtitle">
-          Quick access for parents and students — numbers below are sample
-          highlights; tap a card for the full section.
-        </p>
+      <header className="student-parent-dashboard__header student-dash-profile">
+        <div className="student-dash-profile__school">
+          <p className="student-dash-profile__school-name">
+            {loading
+              ? "Loading…"
+              : school?.school_name || "School name unavailable"}
+          </p>
+        </div>
+
+        <div className="student-dash-profile__student">
+          <div className="student-dash-profile__student-main">
+            <p className="student-dash-profile__student-name">
+              {loading ? "Loading student…" : studentName || "Student"}
+            </p>
+            <div className="student-dash-profile__meta">
+              <p className="student-dash-profile__meta-row">
+                <Icon
+                  icon="solar:card-bold-duotone"
+                  className="student-dash-profile__meta-icon"
+                  aria-hidden
+                />
+                <span>Reg No: {student?.reg_no ?? "—"}</span>
+              </p>
+              <p className="student-dash-profile__meta-row">
+                <Icon
+                  icon="solar:square-academic-cap-bold-duotone"
+                  className="student-dash-profile__meta-icon"
+                  aria-hidden
+                />
+                <span>
+                  Class: {classLabel} - {divisionLabel}
+                </span>
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="student-dash-profile__photo-btn"
+            disabled={!photoUrl}
+            onClick={() => photoUrl && setPhotoViewerUrl(photoUrl)}
+            title={photoUrl ? "View photo" : "No photo available"}
+          >
+            <Icon
+              icon="solar:gallery-bold-duotone"
+              className="student-dash-profile__photo-icon"
+            />
+            <span>View photo</span>
+          </button>
+        </div>
       </header>
 
       <div className="student-parent-dashboard__grid">
-        {DASHBOARD_CARDS.map(
-          ({ slug, label, icon, accent, stat, statHint }) => (
+        {DASHBOARD_CARDS.map(({ slug, label, icon, accent, statKey }) => {
+          const hasStat = Boolean(statKey);
+          const statValue = hasStat
+            ? dashboardStats?.[statKey] ?? 0
+            : null;
+
+          return (
             <Link
               key={slug}
               to={slug}
               className={`student-parent-card ${accent}`}
             >
-              <Icon
-                icon="solar:alt-arrow-right-linear"
-                className="student-parent-card__chevron"
-                aria-hidden
-              />
               <div className="student-parent-card__top">
                 <div className="student-parent-card__icon-wrap">
                   <Icon icon={icon} aria-hidden />
                 </div>
-                <div className="student-parent-card__stat-block">
-                  <span className="student-parent-card__stat">{stat}</span>
-                  <span className="student-parent-card__stat-hint">
-                    {statHint}
-                  </span>
-                </div>
+                {hasStat && (
+                  <div className="student-parent-card__stat-block">
+                    <span className="student-parent-card__stat">{statValue}</span>
+                  </div>
+                )}
               </div>
               <p className="student-parent-card__label">{label}</p>
             </Link>
-          )
-        )}
+          );
+        })}
       </div>
+
+      <DocumentViewer
+        url={photoViewerUrl}
+        show={!!photoViewerUrl}
+        onClose={() => setPhotoViewerUrl(null)}
+      />
     </section>
   );
 };

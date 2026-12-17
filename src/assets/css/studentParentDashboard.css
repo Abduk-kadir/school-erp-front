@@ -27,6 +27,153 @@
   line-height: 1.5;
 }
 
+/* Student dashboard profile header — school + student + view photo */
+.student-dash-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.student-dash-profile__school {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1rem;
+  border-radius: 0.85rem;
+  border-top: 5px solid #f59e0b;
+  background: #9c27b0;
+  box-shadow: 0 4px 14px rgba(156, 39, 176, 0.3);
+  text-align: center;
+}
+
+.student-dash-profile__school-name {
+  margin: 0;
+  width: 100%;
+  font-size: 0.95rem !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.student-dash-profile__student {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+  padding: 1rem 1rem 0.95rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(100, 181, 246, 0.45);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(187, 222, 251, 0.55),
+    0 6px 18px rgba(33, 150, 243, 0.08);
+}
+
+.student-dash-profile__student-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.student-dash-profile__student-name {
+  margin: 0 0 0.55rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111827;
+  line-height: 1.25;
+}
+
+.student-dash-profile__meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.student-dash-profile__meta-row {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.35;
+}
+
+.student-dash-profile__meta-icon {
+  font-size: 1rem;
+  color: #7b1fa2;
+  flex-shrink: 0;
+}
+
+.student-dash-profile__photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: 0.55rem;
+  background: #9c27b0;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.student-dash-profile__photo-btn:hover:not(:disabled) {
+  background: #7b1fa2;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.student-dash-profile__photo-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.student-dash-profile__photo-icon {
+  font-size: 0.95rem;
+}
+
+@media (max-width: 575.98px) {
+  .student-dash-profile__school {
+    padding: 0.5rem 0.85rem;
+  }
+
+  .student-dash-profile__school-name {
+    font-size: 0.85rem !important;
+  }
+
+  .student-dash-profile__student {
+    padding: 0.9rem 0.9rem 0.85rem;
+  }
+
+  .student-dash-profile__student-name {
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .student-dash-profile__school-name {
+    font-size: 1.05rem !important;
+  }
+
+  .student-dash-profile__student-name {
+    font-size: 1.25rem;
+  }
+}
+
 .student-parent-dashboard__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -235,23 +382,6 @@
   position: relative;
   z-index: 1;
   transition: color 0.35s ease, text-shadow 0.35s ease;
-}
-
-.student-parent-card__chevron {
-  position: absolute;
-  top: 0.85rem;
-  right: 0.85rem;
-  opacity: 0.55;
-  font-size: 1.25rem;
-  color: rgba(248, 250, 252, 0.9);
-  transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
-}
-
-.student-parent-card:hover .student-parent-card__chevron,
-.student-parent-card:focus-visible .student-parent-card__chevron {
-  opacity: 0.85;
-  transform: translateX(3px);
-  color: rgba(248, 250, 252, 0.9);
 }
 
 /* Accent variants — rich gradient cards */
