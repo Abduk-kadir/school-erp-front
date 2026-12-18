@@ -72,18 +72,97 @@
     0 6px 18px rgba(33, 150, 243, 0.08);
 }
 
-.student-dash-profile__student-main {
-  flex: 1;
+.student-dash-profile__name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
   min-width: 0;
 }
 
+.student-dash-profile__switch {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+.student-dash-profile__switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: 0.55rem;
+  background: #2196f3;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.student-dash-profile__switch-btn:hover {
+  background: #1976d2;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.student-dash-profile__switch-icon {
+  font-size: 0.95rem;
+}
+
+.student-dash-profile__switch-caret {
+  font-size: 0.85rem;
+}
+
+.student-dash-profile__switch-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 20;
+  min-width: 11.5rem;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(100, 181, 246, 0.45);
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(33, 150, 243, 0.16);
+}
+
+.student-dash-profile__switch-option {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: #111827;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  transition: background 0.15s ease;
+}
+
+.student-dash-profile__switch-option:hover {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
 .student-dash-profile__student-name {
-  margin: 0 0 0.55rem;
-  font-size: 1.15rem;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #111827;
   line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .student-dash-profile__meta {
@@ -160,7 +239,12 @@
   }
 
   .student-dash-profile__student-name {
-    font-size: 1.05rem;
+    font-size: 1.2rem;
+  }
+
+  .student-dash-profile__switch-btn {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.7rem;
   }
 }
 
@@ -170,7 +254,7 @@
   }
 
   .student-dash-profile__student-name {
-    font-size: 1.25rem;
+    font-size: 1.45rem;
   }
 }
 

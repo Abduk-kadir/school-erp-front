@@ -27,7 +27,7 @@ const openNativeDatePicker = (inputEl) => {
   else inputEl.click();
 };
 
-const AllTypeNotficationDataTable = ({ url, columns, pdfUrl, excelUrl }) => {
+const AllTypeNotficationDataTable = ({ url, columns, pdfUrl, excelUrl,headerText }) => {
   const tableRef = useRef(null);
   const datatableRef = useRef(null);
   const nativeFromDateRef = useRef(null);
@@ -180,7 +180,7 @@ const AllTypeNotficationDataTable = ({ url, columns, pdfUrl, excelUrl }) => {
                 <Icon icon="solar:filter-bold-duotone" width="22" />
               </span>
               <div>
-                <h5 className="card-title">Filter notification report</h5>
+                <h5 className="card-title">Filter {headerText} report</h5>
               </div>
             </div>
           </div>
@@ -341,7 +341,7 @@ const AllTypeNotficationDataTable = ({ url, columns, pdfUrl, excelUrl }) => {
             </span>
             <div className="min-w-0">
               <h6 className="card-title mb-0 fw-semibold text-white text-truncate">
-                Notification report
+                {headerText} report
               </h6>
             </div>
           </div>

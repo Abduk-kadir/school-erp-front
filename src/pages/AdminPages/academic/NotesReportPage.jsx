@@ -95,6 +95,7 @@ const NotesReportPage = () => {
         columns={notesColumns}
         pdfUrl={`${baseURL}/api/notes/pdf`}
         excelUrl={`${baseURL}/api/notes/excel`}
+        headerText="Notes"
       />
     </div>
   );

@@ -86,6 +86,7 @@ const DiaryReportPage = () => {
        url={`${baseURL}/api/diaries`} columns={notesColumns}
        pdfUrl={`${baseURL}/api/diaries/pdf`}
        excelUrl={`${baseURL}/api/diaries/excel`}
+       headerText="Diary"
        />
     </div>
   )

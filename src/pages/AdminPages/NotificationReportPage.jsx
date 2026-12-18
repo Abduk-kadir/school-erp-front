@@ -82,6 +82,7 @@ const NotificationReportPage = () => {
         columns={notesColumns}
         pdfUrl={`${baseURL}/api/student-notifications/pdf`}
         excelUrl={`${baseURL}/api/student-notifications/excel`}
+        headerText="Notification"
       />
     </div>
   );
