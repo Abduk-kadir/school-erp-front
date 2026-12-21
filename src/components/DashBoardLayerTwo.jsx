@@ -73,6 +73,7 @@ const DASHBOARD_CARDS = [
     label: "PeriodicTest",
     icon: "solar:checklist-bold-duotone",
     accent: "spd-accent-violet",
+    statKey: "preodicteststat",
   },
   {
     slug: "about-school",
