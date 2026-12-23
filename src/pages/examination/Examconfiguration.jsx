@@ -53,6 +53,7 @@ const Examconfiguration = () => {
   const [gradeScales, setGradeScales] = useState([]);
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
+  const [sequenceOptionCount, setSequenceOptionCount] = useState(0);
   const formikRef = useRef(null);
   console.log('subject name is:',subjectsComponents)
   const initialValues = {
@@ -202,6 +203,7 @@ const Examconfiguration = () => {
         is_separate_passing: row.is_separate_passing === 1,
         is_included_in_total: row.is_included_in_total === 1,
         mark_or_grade: row.mark_or_grade === 1,
+        is_shown_only_grade: row.is_shown_only_grade === 1,
         sequence: row.sequence,
         formative_total: formativeTotal,
         formative_passing: formativePassing,
@@ -249,6 +251,7 @@ const Examconfiguration = () => {
     ++subjectsComponentsRequestRef.current;
     setLoadingSubjectsComponents(false);
     setSubjectsComponents([]);
+    setSequenceOptionCount(0);
     setFieldValue("exam_scheme_id", "");
     setErrorMsg("");
   };
@@ -256,6 +259,7 @@ const Examconfiguration = () => {
   const fetchSubjectsComponents = async (classId, termId, setFieldValue) => {
     const requestId = ++subjectsComponentsRequestRef.current;
     setSubjectsComponents([]);
+    setSequenceOptionCount(0);
     setFieldValue("exam_scheme_id", "");
     setErrorMsg("");
 
@@ -318,6 +322,7 @@ const Examconfiguration = () => {
           is_separate_passing: toFlag(saved.is_separate_passing),
           is_included_in_total: toFlag(saved.is_included_in_total),
           mark_or_grade: toFlag(saved.mark_or_grade),
+          is_shown_only_grade: toFlag(saved.is_shown_only_grade),
           sequence: saved.sequence ?? "",
           formative_total: Number(saved.formative_total) || 0,
           formative_passing: saved.formative_passing ?? "",
@@ -432,6 +437,7 @@ const Examconfiguration = () => {
       is_separate_passing: toFlag(row.is_separate_passing),
       is_included_in_total: toFlag(row.is_included_in_total),
       mark_or_grade: toFlag(row.mark_or_grade),
+      is_shown_only_grade: toFlag(row.is_shown_only_grade),
       sequence: row.sequence ?? "",
       formative_total: Number(row.formative_total) || 0,
       formative_passing: row.formative_passing ?? "",
@@ -442,7 +448,24 @@ const Examconfiguration = () => {
       max_percent: null,
     };
     setSubjectsComponents([editRow]);
+    setSequenceOptionCount(0);
     window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (row.exam_id != null && row.class_id != null && row.term_id != null) {
+      const editRequestId = subjectsComponentsRequestRef.current;
+      axios
+        .get(
+          `${baseURL}/api/exam-schemes/${row.exam_id}/class/${row.class_id}/term/${row.term_id}/subjects-components`
+        )
+        .then(({ data }) => {
+          if (editRequestId !== subjectsComponentsRequestRef.current) return;
+          const subjectCount = groupBySchemeAndSubject(
+            Array.isArray(data?.data) ? data.data : []
+          ).length;
+          setSequenceOptionCount(subjectCount);
+        })
+        .catch((err) => console.error("Failed to load subject count for sequence", err));
+    }
 
     if (examNameId) {
       const requestId = ++examRequestRef.current;
@@ -627,6 +650,7 @@ const Examconfiguration = () => {
                     <th className="ec-col-yesno">Is Separate Passing?<span className="ec-required">*</span></th>
                     <th className="ec-col-yesno">Is Include in Total<span className="ec-required">*</span></th>
                     <th className="ec-col-yesno">Mark/Grade<span className="ec-required">*</span></th>
+                    <th className="ec-col-yesno">Is Shown Only Grade?</th>
                     <th className="ec-col-sequence">Sequence<span className="ec-required">*</span></th>
                     <th className="ec-col-marks">Formative | Summative<span className="ec-required">*</span></th>
                   </tr>
@@ -690,6 +714,7 @@ const Examconfiguration = () => {
                         <td className="ec-col-yesno">{yesNoSelect("is_separate_passing")}</td>
                         <td className="ec-col-yesno">{yesNoSelect("is_included_in_total")}</td>
                         <td className="ec-col-yesno">{yesNoSelect("mark_or_grade", handleRatioSourceChange)}</td>
+                        <td className="ec-col-yesno">{yesNoSelect("is_shown_only_grade")}</td>
                         <td className="ec-col-sequence">
                           <select
                             className="form-select ec-select"
@@ -700,7 +725,13 @@ const Examconfiguration = () => {
                           >
                             <option value="">Select</option>
                             {Array.from(
-                              { length: Math.max(subjectsComponents.length, Number(elem.sequence) || 0) },
+                              {
+                                length: Math.max(
+                                  subjectsComponents.length,
+                                  sequenceOptionCount,
+                                  Number(elem.sequence) || 0
+                                ),
+                              },
                               (_, seqIndex) => (
                                 <option key={seqIndex + 1} value={seqIndex + 1}>
                                   {seqIndex + 1}
@@ -797,6 +828,10 @@ const Examconfiguration = () => {
           {data:"mark_or_grade",name:"mark_or_grade",title:"Mark or Grade",render: (data) => {
             return data === true ? "Mark" : "Grade";
           }},
+          {data:"is_shown_only_grade",name:"is_shown_only_grade",title:"Is Shown Only Grade",render: (data) => {
+            return data === true || data === 1 ? "Yes" : "No";
+          }},
+          {data:"sequence",name:"sequence",title:"Sequence"},
           
           {data:"formative_total",name:"formative_total",title:"Formative Total"},
           {data:"formative_passing",name:"formative_passing",title:"Formative Passing"},

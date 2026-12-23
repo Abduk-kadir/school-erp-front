@@ -52,7 +52,12 @@ const REPORT_BUTTONS = [
     from: "#0f172a",
     to: "#334155",
   },
-  { label: "Download Total Marks and Grade Wise Marksheet", endpoint: "", from: "#0ea5e9", to: "#0369a1" },
+  {
+    label: "Download Total Marks and Grade Wise Marksheet",
+    endpoint: "/api/result-mark-entry-lists/total-mark-and-gradewise-report",
+    from: "#0ea5e9",
+    to: "#0369a1",
+  },
   {
     label: "Download Marksheet for 2026-27 - 9th Standard (In CBSE Format)",
     endpoint: "",
@@ -61,7 +66,7 @@ const REPORT_BUTTONS = [
   },
   {
     label: "Download - Formative Total, Summative Total, Grand Total, Overall Grade",
-    endpoint: "",
+    endpoint: "/api/result-mark-entry-lists/formative-summative-total-and-gradewise-report",
     from: "#ec4899",
     to: "#be185d",
   },
