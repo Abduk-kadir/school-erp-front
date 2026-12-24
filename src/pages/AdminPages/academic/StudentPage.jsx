@@ -24,6 +24,7 @@ const StudentPage = () => {
     division_id: '',
     email: '',
     contact_number: '',
+    contact_number_second: '',
     address: '',
     rfid: '',
     blood_groop:''
@@ -94,7 +95,16 @@ const StudentPage = () => {
       required: true,
       placeholder: 'Enter Contact Number',
       icon: 'solar:phone-calling-rounded-bold-duotone',
+    },
+    {
+      name: 'contact_number_second',
+      label: 'Second Contact Number',
+      type: 'text',
+      required: false,
+      placeholder: 'Enter Second Contact Number',
+      icon: 'solar:phone-calling-rounded-bold-duotone',
     },{
+
       name: 'blood_groop',
       label: 'Blood Groop',
       type: 'text',
@@ -174,6 +184,8 @@ const StudentPage = () => {
         email: row.email || '',
         password: row.password || '',
         contact_number: row.contact_number || '',
+        contact_number_second: row.contact_number_second || '',
+        blood_groop: row.blood_groop || '',
         address: row.address || '',
         rfid: row.rfid || '',
       })
