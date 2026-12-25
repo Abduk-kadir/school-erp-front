@@ -106,7 +106,7 @@ const StudentPage = () => {
     },{
 
       name: 'blood_groop',
-      label: 'Blood Groop',
+      label: 'Blood Group',
       type: 'text',
       required: false,
       placeholder: 'Enter Blood Groop',
