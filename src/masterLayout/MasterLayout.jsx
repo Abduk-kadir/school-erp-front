@@ -538,6 +538,23 @@ const MasterLayout = () => {
             },
           ]
         },
+        {
+          title: "Syllabus Tracking",
+          children: [
+            { title: "Chapter Master",path:"/dashboard/academic/chapter-master"
+              
+            },
+            { title: "Add Syllabus",path:"/dashboard/academic/add-syllabus"
+             
+            },
+            { title: "Syllabus Tracking",path:"/dashboard/academic/syllabus-tracking-report"
+             
+            },
+            { title: "Syllabus Summary",path:"/dashboard/academic/syllabus-summary-report"
+             
+            },
+          ]
+        },
         
 
       ]

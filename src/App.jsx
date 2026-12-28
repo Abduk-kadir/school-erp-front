@@ -117,6 +117,10 @@ const AssignmentReportPage = lazy(() =>import("./pages/AdminPages/academic/Assig
 const TimetableReportPage = lazy(() =>import("./pages/AdminPages/academic/TimetableReportPage"))
 const NotificationReportPage = lazy(() =>import("./pages/AdminPages/NotificationReportPage"))
 const DiaryReportPage = lazy(() =>import("./pages/AdminPages/academic/DiaryReportPage"))
+const ChapterMasterPage = lazy(() =>import("./pages/AdminPages/academic/ChapterMasterPage"))
+const AddSyllabusPage = lazy(() =>import("./pages/AdminPages/academic/AddSyllabusPage"))
+const SyllabusTrackingReportPage = lazy(() =>import("./pages/AdminPages/academic/SyllabusTrackingReportPage"))
+const SyllabusSummaryReportPage = lazy(() =>import("./pages/AdminPages/academic/SyllabusSummaryReportPage"))
 
 
 //ending here academic module 
@@ -500,6 +504,10 @@ function App() {
                 <Route path="view-time-table" element={<TimetableReportPage />} />
                <Route path="view-notification" element={<NotificationReportPage />} />
                <Route path="view-diary" element={<DiaryReportPage />} />
+                <Route path="chapter-master" element={<ChapterMasterPage />} />
+                <Route path="add-syllabus" element={<AddSyllabusPage />} />
+                <Route path="syllabus-tracking-report" element={<SyllabusTrackingReportPage />} />
+                <Route path="syllabus-summary-report" element={<SyllabusSummaryReportPage />} />
               </Route>
 
               <Route path="bus-fee">
