@@ -55,6 +55,18 @@ const DASHBOARD_CARDS = [
     statKey: "notesstat",
   },
   {
+    slug: "ticket-list",
+    label: "Tickets",
+    icon: "solar:ticket-bold-duotone",
+    accent: "spd-accent-fuchsia",
+  },
+  {
+    slug: "create-ticket",
+    label: "Create Ticket",
+    icon: "solar:pen-new-square-bold-duotone",
+    accent: "spd-accent-pink",
+  },
+  {
     slug: "event",
     label: "Event",
     icon: "solar:calendar-date-bold-duotone",

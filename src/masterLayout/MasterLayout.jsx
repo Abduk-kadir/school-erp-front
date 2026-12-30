@@ -331,6 +331,16 @@ const MasterLayout = () => {
       ]
     },
     {
+      title: "Lead Management",
+      icon: "solar:users-group-rounded-outline",
+      children: [
+        { title: "Add Source", path: "/dashboard/lead-management/add-source" },
+        { title: "Leads Enquiry", path: "/dashboard/lead-management/leads" },
+        { title: "Follow-Ups", path: "/dashboard/lead-management/follow-ups" },
+        { title: "Follow-Up Details", path: "/dashboard/lead-management/follow-up-details" },
+      ]
+    },
+    {
       title: "Admission",
       icon: "solar:document-add-outline",
       children: [
@@ -641,6 +651,35 @@ const MasterLayout = () => {
       ]
     },
     {
+      title: "To Do List and Reminder",
+      icon: "solar:checklist-minimalistic-outline",
+      children: [
+        { title: "To Do", path: "/dashboard/todo-list-and-reminder/employee-todo" },
+      ]
+    },
+    {
+      title: "Ticket Management System",
+      icon: "solar:ticket-outline",
+      children: [
+        { title: "Category List", path: "/dashboard/ticket-management/category-list" },
+        { title: "Category Assignment List", path: "/dashboard/ticket-management/category-assignment-list" },
+        { title: "Create Ticket", path: "/dashboard/ticket-management/create-ticket" },
+        { title: "Ticket List", path: "/dashboard/ticket-management/ticket-list" },
+      ]
+    },
+    {
+      title: "Feedback Management",
+      icon: "solar:chat-round-like-outline",
+      children: [
+        { title: "Category Master", path: "/dashboard/feedback-management/categories" },
+        { title: "Form Master", path: "/dashboard/feedback-management/forms" },
+        { title: "Questions Master", path: "/dashboard/feedback-management/questions" },
+        { title: "Assignment Settings", path: "/dashboard/feedback-management/assignment-settings" },
+        { title: "Report : Feedback Download", path: "/dashboard/feedback-management/download-reports" },
+        { title: "Teacher Feedback Form", path: "/dashboard/feedback-management/teacher-feedback/list" },
+      ]
+    },
+    {
       title: "Documents Printing",
       icon: "solar:printer-outline",
       children: [
@@ -658,6 +697,15 @@ const MasterLayout = () => {
         { title: "Assign Sub Route", path: "/dashboard/transport/assign-sub-route" },
 
 
+      ]
+    },
+    {
+      title: "Visitor System",
+      icon: "solar:user-id-outline",
+      children: [
+        { title: "Visitor Master", path: "/dashboard/visitor/visitors" },
+        { title: "Add Visitor Visit", path: "/dashboard/visitor/add-visitor-visit" },
+        { title: "Visitor Visit Report", path: "/dashboard/visitor/visitor-visit-report" },
       ]
     },
 

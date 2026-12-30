@@ -1,5 +1,7 @@
 import UnitCountOne from "./child/UnitCountOne";
 import ClassWiseAttendance from "./child/classWiseAttendance";
+import TodoListView from "./child/TodoListView";
+import TicketSummaryView from "./child/TicketSummaryView";
 import FeeReportChart from "./child/feereportChart";
 import DiaryReport from "./child/DiaryReport";
 import GeneralNotificationReport from "./child/GeneralNotificationReport";
@@ -47,6 +49,8 @@ const DashBoardLayerOne = () => {
     <div className="chfi-wrapper adm-dash">
       <UnitCountOne />
       <ClassWiseAttendance />
+      <TodoListView />
+      <TicketSummaryView />
 
       <div className="row">
         <FeeReportChart 

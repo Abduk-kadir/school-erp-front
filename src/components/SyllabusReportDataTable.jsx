@@ -257,26 +257,6 @@ const SyllabusReportDataTable = ({
     }
   };
 
-  const handleReset = () => {
-    setClassFilter("");
-    setDivisionFilter("");
-    setTermFilter("");
-    setSubjectFilter("");
-    setChapterFilter("");
-    setTopicFilter("");
-    setLectureDate("");
-    classFilterRef.current = "";
-    divisionFilterRef.current = "";
-    termFilterRef.current = "";
-    subjectFilterRef.current = "";
-    chapterFilterRef.current = "";
-    topicFilterRef.current = "";
-    lectureDateRef.current = "";
-    if (datatableRef.current) {
-      datatableRef.current.draw();
-    }
-  };
-
   useEffect(() => {
     if (!tableRef.current) return;
 
@@ -550,14 +530,6 @@ const SyllabusReportDataTable = ({
                   >
                     <Icon icon="solar:magnifer-bold-duotone" width="18" />
                     Apply filters
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-reset chfi-root"
-                    onClick={handleReset}
-                  >
-                    <Icon icon="solar:restart-bold-duotone" width="16" />
-                    Reset
                   </button>
                 </div>
               </div>

@@ -1,0 +1,188 @@
+/* =====================================================================
+ * feedbackManagement.css
+ * Feedback Management module only. Builds on mastercom,
+ * academicOfflineFeeReport and editdelete.
+ * Scope: .feedback-management
+ * ===================================================================== */
+
+.feedback-management {
+  --fm-border: rgba(59, 130, 246, 0.18);
+  --fm-navy: #1e3a8a;
+}
+
+.feedback-management .chfi-card .card-header .header-row {
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.feedback-management .chfi-card .card-header .card-title {
+  color: #ffffff !important;
+  font-size: 0.95rem !important;
+}
+
+.feedback-management .fm-header-actions {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-management .report-table tbody td.fm-wrap {
+  white-space: normal;
+  min-width: 180px;
+}
+
+.feedback-management .report-table tbody td .table-action-group {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+
+.feedback-management .table-action-btn {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  gap: 0;
+  border-radius: 8px;
+  font-size: 0;
+}
+
+.feedback-management .table-action-btn::before {
+  width: 15px;
+  height: 15px;
+}
+
+.feedback-management .fm-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.feedback-management .fm-pill-active,
+.feedback-management .fm-pill-live,
+.feedback-management .fm-pill-published {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.feedback-management .fm-pill-draft,
+.feedback-management .fm-pill-upcoming {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.feedback-management .fm-pill-info,
+.feedback-management .fm-pill-closed-form {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.feedback-management .fm-pill-inactive,
+.feedback-management .fm-pill-archived,
+.feedback-management .fm-pill-expired,
+.feedback-management .fm-pill-unavailable {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.feedback-management .fm-check-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  max-height: 240px;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--fm-border);
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.feedback-management .fm-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.feedback-management .fm-option-row {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.feedback-management .fm-question-card {
+  border: 1px solid var(--fm-border);
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+}
+
+.feedback-management .fm-attempt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+}
+
+.feedback-management .fm-timer {
+  font-weight: 700;
+  color: var(--fm-navy);
+}
+
+.feedback-management .fm-qnav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 6px;
+}
+
+.feedback-management .fm-qnav button {
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--fm-border);
+  background: #fff;
+}
+
+.feedback-management .fm-qnav button.is-current {
+  background: #1d4ed8;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+
+.feedback-management .fm-qnav button.is-answered {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.feedback-management .fm-instruction-list {
+  display: grid;
+  gap: 12px;
+}
+
+.feedback-management .fm-instruction-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--fm-border);
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.feedback-management .fm-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 991px) {
+  .feedback-management .fm-attempt-layout {
+    grid-template-columns: 1fr;
+  }
+}

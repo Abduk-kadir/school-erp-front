@@ -829,6 +829,66 @@
   --spd-accent-hover: linear-gradient(90deg, #d9f99d, #bef264);
 }
 
+.spd-accent-fuchsia.student-parent-card {
+  --card-bg: linear-gradient(
+    152deg,
+    #86198f 0%,
+    #a21caf 42%,
+    #701a75 100%
+  );
+  --card-bg-hover: linear-gradient(
+    152deg,
+    #fdf4ff 0%,
+    #fae8ff 42%,
+    #f5d0fe 100%
+  );
+  --spd-border: 1px solid rgba(232, 121, 249, 0.42);
+  --spd-border-hover: 1px solid rgba(112, 26, 117, 0.8);
+  --spd-glow: rgba(217, 70, 239, 0.45);
+  --spd-stat-light: #fae8ff;
+  --spd-stat-color: #86198f;
+  --spd-hint-light: rgba(250, 232, 255, 0.88);
+  --spd-hint-color: rgba(112, 26, 117, 0.65);
+  --spd-label-light: #fdf4ff;
+  --spd-label-color: #701a75;
+  --spd-shadow: 0 10px 32px rgba(112, 26, 117, 0.38);
+  --spd-shadow-hover: 0 14px 36px rgba(217, 70, 239, 0.22);
+}
+.spd-accent-fuchsia {
+  --spd-accent: linear-gradient(90deg, #e879f9, #c026d3);
+  --spd-accent-hover: linear-gradient(90deg, #f5d0fe, #e879f9);
+}
+
+.spd-accent-pink.student-parent-card {
+  --card-bg: linear-gradient(
+    152deg,
+    #9d174d 0%,
+    #db2777 42%,
+    #831843 100%
+  );
+  --card-bg-hover: linear-gradient(
+    152deg,
+    #fdf2f8 0%,
+    #fce7f3 42%,
+    #fbcfe8 100%
+  );
+  --spd-border: 1px solid rgba(244, 114, 182, 0.42);
+  --spd-border-hover: 1px solid rgba(131, 24, 67, 0.8);
+  --spd-glow: rgba(236, 72, 153, 0.45);
+  --spd-stat-light: #fce7f3;
+  --spd-stat-color: #9d174d;
+  --spd-hint-light: rgba(252, 231, 243, 0.88);
+  --spd-hint-color: rgba(131, 24, 67, 0.65);
+  --spd-label-light: #fdf2f8;
+  --spd-label-color: #831843;
+  --spd-shadow: 0 10px 32px rgba(131, 24, 67, 0.38);
+  --spd-shadow-hover: 0 14px 36px rgba(236, 72, 153, 0.22);
+}
+.spd-accent-pink {
+  --spd-accent: linear-gradient(90deg, #f472b6, #db2777);
+  --spd-accent-hover: linear-gradient(90deg, #fbcfe8, #f472b6);
+}
+
 /* Dark theme — keep gradient cards; deepen shadow only */
 .dark .student-parent-dashboard .student-parent-card,
 [data-theme="dark"] .student-parent-dashboard .student-parent-card {

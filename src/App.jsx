@@ -163,6 +163,9 @@ const HolidayPage=lazy(() => import("./pages/studentPages/HolidayPage"))
 const StudentAttendancePage=lazy(() => import("./pages/studentPages/StudentAttendancePage"))
 const EmergencyContactPage=lazy(() => import("./pages/studentPages/EmergencyContactPage"))
 const StudentProfilePage=lazy(() => import("./pages/studentPages/StudentProfilePage"))
+const StudentCreateTicketPage=lazy(() => import("./pages/studentPages/StudentCreateTicketPage"))
+const StudentTicketListPage=lazy(() => import("./pages/studentPages/StudentTicketListPage"))
+const StudentTicketDetailsPage=lazy(() => import("./pages/studentPages/StudentTicketDetailsPage"))
 const PreodicTest=lazy(() => import("./components/child/student/PreodicTest"))
 
 const ClasswiseSchoolPage = lazy(() =>
@@ -336,6 +339,27 @@ const PersonalityAnswerPage = lazy(() => import("./pages/examination/Personality
 const AssignPersonalityQuestionAnstoClassPage = lazy(() => import("./pages/examination/AssignPersonalityQuestionAnstoClass"))
 const MarkPersonalityQuestiontoStudent = lazy(() => import("./pages/examination/MarkPersonalityQuestiontoStudent"))
 const EditMarkedPersonalityQuestiontoStudent = lazy(() => import("./pages/examination/EditMarkedPersonalityQuestiontoStudent"))
+const VisitorsPage = lazy(() => import("./pages/visitor/VisitorsPage"))
+const AddVisitorVisitPage = lazy(() => import("./pages/visitor/AddVisitorVisitPage"))
+const VisitorVisitReportPage = lazy(() => import("./pages/visitor/VisitorVisitReportPage"))
+const EmployeeToDoPage = lazy(() => import("./pages/todolistandreminder/EmployeeToDoPage"))
+const TicketCategoryPage = lazy(() => import("./pages/ticketmanagement/TicketCategoryPage"))
+const TicketCategoryAssignmentPage = lazy(() => import("./pages/ticketmanagement/TicketCategoryAssignmentPage"))
+const CreateTicketPage = lazy(() => import("./pages/ticketmanagement/CreateTicketPage"))
+const TicketListPage = lazy(() => import("./pages/ticketmanagement/TicketListPage"))
+const TicketDetailsPage = lazy(() => import("./pages/ticketmanagement/TicketDetailsPage"))
+const FeedbackCategoryPage = lazy(() => import("./pages/feedbackmanagement/FeedbackCategoryPage"))
+const FeedbackFormPage = lazy(() => import("./pages/feedbackmanagement/FeedbackFormPage"))
+const FeedbackQuestionPage = lazy(() => import("./pages/feedbackmanagement/FeedbackQuestionPage"))
+const FeedbackAssignmentPage = lazy(() => import("./pages/feedbackmanagement/FeedbackAssignmentPage"))
+const FeedbackReportPage = lazy(() => import("./pages/feedbackmanagement/FeedbackReportPage"))
+const TeacherFeedbackListPage = lazy(() => import("./pages/feedbackmanagement/TeacherFeedbackListPage"))
+const TeacherFeedbackInstructionsPage = lazy(() => import("./pages/feedbackmanagement/TeacherFeedbackInstructionsPage"))
+const TeacherFeedbackStartPage = lazy(() => import("./pages/feedbackmanagement/TeacherFeedbackStartPage"))
+const LeadsPage = lazy(() => import("./pages/leadmanagement/LeadsPage"))
+const FollowUpsPage = lazy(() => import("./pages/leadmanagement/FollowUpsPage"))
+const FollowUpDetailsPage = lazy(() => import("./pages/leadmanagement/FollowUpDetailsPage"))
+const AddSourcePage = lazy(() => import("./pages/leadmanagement/AddSourcePage"))
 const routeFallback = (
   <div className="d-flex justify-content-center align-items-center p-5">
     <div className="spinner-border text-primary" role="status">
@@ -586,6 +610,37 @@ function App() {
                 <Route path="assign-sub-route" element={<SubRoutePage />} />
                 
               </Route>
+              <Route path="visitor">
+                <Route path="visitors" element={<VisitorsPage />} />
+                <Route path="add-visitor-visit" element={<AddVisitorVisitPage />} />
+                <Route path="visitor-visit-report" element={<VisitorVisitReportPage />} />
+              </Route>
+              <Route path="todo-list-and-reminder">
+                <Route path="employee-todo" element={<EmployeeToDoPage />} />
+              </Route>
+              <Route path="ticket-management">
+                <Route path="category-list" element={<TicketCategoryPage />} />
+                <Route path="category-assignment-list" element={<TicketCategoryAssignmentPage />} />
+                <Route path="create-ticket" element={<CreateTicketPage />} />
+                <Route path="ticket-list" element={<TicketListPage />} />
+                <Route path="tickets/:id" element={<TicketDetailsPage />} />
+              </Route>
+              <Route path="feedback-management">
+                <Route path="categories" element={<FeedbackCategoryPage />} />
+                <Route path="forms" element={<FeedbackFormPage />} />
+                <Route path="questions" element={<FeedbackQuestionPage />} />
+                <Route path="assignment-settings" element={<FeedbackAssignmentPage />} />
+                <Route path="download-reports" element={<FeedbackReportPage />} />
+                <Route path="teacher-feedback/list" element={<TeacherFeedbackListPage />} />
+                <Route path="teacher-feedback/:formId/instructions" element={<TeacherFeedbackInstructionsPage />} />
+                <Route path="teacher-feedback/:formId/start/:assignmentId" element={<TeacherFeedbackStartPage />} />
+              </Route>
+              <Route path="lead-management">
+                <Route path="leads" element={<LeadsPage />} />
+                <Route path="follow-ups" element={<FollowUpsPage />} />
+                <Route path="follow-up-details" element={<FollowUpDetailsPage />} />
+                <Route path="add-source" element={<AddSourcePage />} />
+              </Route>
               <Route path="class-wise-school" element={<ClasswiseSchoolPage />} />
               <Route path="staff-master" element={<AllStaffPage />} />
               <Route path="staff-in-and-out">
@@ -673,6 +728,9 @@ function App() {
               <Route path='emergency-contact' element={<EmergencyContactPage />} />
               <Route path='profile' element={<StudentProfilePage />}/>
               <Route path='periodic-test' element={<PreodicTest />}/>
+              <Route path="ticket-list" element={<StudentTicketListPage />} />
+              <Route path="create-ticket" element={<StudentCreateTicketPage />} />
+              <Route path="tickets/:id" element={<StudentTicketDetailsPage />} />
               <Route path=":slug" element={<StudentDiaryPage />} />
               {/* student  route end*/}
             </Route>
