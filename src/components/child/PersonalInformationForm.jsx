@@ -256,7 +256,7 @@ const PersonalInformationForm = () => {
 
                                 </div>
 
-                                {personalFormfields.map((elem, indx) => (
+                                {/* {personalFormfields.map((elem, indx) => (
                                     <div className="col-3 mb-3" key={indx}>
                                         <label className="form-label">{elem.label}</label>
 
@@ -283,7 +283,7 @@ const PersonalInformationForm = () => {
                                             className="text-danger mt-1"
                                         />
                                     </div>
-                                ))}
+                                ))} */}
                             </div>
                             <div className="d-flex justify-content-end gap-3 mb-10">
 
