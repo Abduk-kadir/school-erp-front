@@ -8,10 +8,14 @@ import { PenNibStraight } from "@phosphor-icons/react";
 import baseURL from "../../utils/baseUrl";
 import axios from "axios";
 import FormWizard from "./FormWizard";
+import FormStageHeader from "./FormStageHeader";
+import FormStageFooter from "./FormStageFooter";
+import { Icon } from "@iconify/react/dist/iconify.js";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { getRegistrationNo } from "../../redux/slices/registrationNo";
 import { getStaffId } from "../../redux/slices/dynamicForm/editByStaffSlice";
 import { useReducer } from "react";
+import "../../assets/css/personalinformationstage.css";
 
 const PersonalInformationForm = () => {
     const navigate = useNavigate()
@@ -40,8 +44,8 @@ const PersonalInformationForm = () => {
     }, [])
 
 
-    let step = searchParams.get("step")
-    step = Number(step)
+    let step = searchParams.get("step") || searchParams.get("current_step")
+    step = Number(step) || 2
 
 
     const wholeForm = useSelector(
@@ -95,168 +99,213 @@ const PersonalInformationForm = () => {
     console.log('registration data:', reistrationData)
 
     return (
-        <div className="container mt-5">
-            <FormWizard currentStep={step} />
-            <div className="card p-4 shadow">
-                <div className=''>
-                    <div className="d-flex justify-content-between gap-3 mb-3">
-                        <h6 className="">Personal Information</h6>
-
-                        {!staff_id?<button
-                            type="Next"
-                            className="btn btn-success"
-                            onClick={() => navigate('/')}
-
-                        >
-                            Logout
-                        </button>:
-                        
-                        <button
-                            type="Next"
-                            className="btn btn-success"
-                            onClick={() => navigate('/dashboard/admission/form-conform')}
-
-                        >
-                            Back to AdminDashboard
-                        </button>}
-                    </div>
-
-                </div>
-
-                <Formik
-                    initialValues={initialValues}
-                    enableReinitialize={true}
-                    // validationSchema={validationSchema}
-                    onSubmit={async (values, { resetForm }) => {
-                        try {
-                            const payload = { ...values };// this thing i used beacuse when edit created and updated date come
-                            delete payload?.createdAt;
-                            delete payload?.updatedAt;
-                            console.log('submitting values is:', values)
-                            let { data } = await axios.put(`${baseURL}/api/personal-information/reg_no/${reg_no}`, payload)
-                            if(!staff_id){
-                            let formStatusPayload = { current_step: 3, reg_no: reg_no }
-                            await axios.post(`${baseURL}/api/form-status/upsert`, formStatusPayload)
-                            }
-                            alert("Form updated successfully!")
-                            navigate('/educational-detail-stage?step=3')
-
-                        }
-                        catch (err) {
-                            console.log('error is:', err)
-                        }
-                       
-                    }}
-
+        <div className="form-stage-page">
+            <FormStageHeader
+                currentStep={2}
+                title="Personal Information"
+                regNo={reg_no}
+            >
+                {!staff_id ? <button
+                    type="Next"
+                    className="pi-header-btn"
+                    onClick={() => navigate('/')}
 
                 >
-                    {({ isSubmitting }) => (
-                        <Form>
-                            <div className="row">
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">First Name</label>
-                                    <Field name="first_name" type="text" className='form-control' disabled />
-                                    <ErrorMessage
-                                        name="first_name"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                    <Icon icon="mdi:logout" width="16" />
+                    Logout
+                </button> :
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Last Name</label>
-                                    <Field name="last_name" type="text" className='form-control' disabled />
+                    <button
+                        type="Next"
+                        className="pi-header-btn"
+                        onClick={() => navigate('/dashboard/admission/form-conform')}
 
-                                    <ErrorMessage
-                                        name="last_name"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                    >
+                        <Icon icon="mdi:arrow-left" width="16" />
+                        Back to AdminDashboard
+                    </button>}
+            </FormStageHeader>
+            <main className="form-stage-main">
+                <div className="form-stage-wizard">
+                    <FormWizard currentStep={step} />
+                </div>
+                <div className="pi-form">
+                    <div className="pi-form-head">
+                        <h2 className="pi-form-title">Personal Information</h2>
+                        <p className="pi-form-note">
+                            Locked fields come from registration. Fill the remaining details to continue.
+                        </p>
+                    </div>
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Father Name</label>
-                                    <Field name="father_name" type="text" className='form-control' disabled />
+                    <Formik
+                        initialValues={initialValues}
+                        enableReinitialize={true}
+                        // validationSchema={validationSchema}
+                        onSubmit={async (values, { resetForm }) => {
+                            try {
+                                const payload = { ...values };// this thing i used beacuse when edit created and updated date come
+                                delete payload?.createdAt;
+                                delete payload?.updatedAt;
+                                console.log('submitting values is:', values)
+                                let { data } = await axios.put(`${baseURL}/api/personal-information/reg_no/${reg_no}`, payload)
+                                if(!staff_id){
+                                let formStatusPayload = { current_step: 3, reg_no: reg_no }
+                                await axios.post(`${baseURL}/api/form-status/upsert`, formStatusPayload)
+                                }
+                                alert("Form updated successfully!")
+                                navigate('/educational-detail-stage?step=3')
 
-                                    <ErrorMessage
-                                        name="father_name"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                            }
+                            catch (err) {
+                                console.log('error is:', err)
+                            }
+                           
+                        }}
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Class</label>
-                                    <Field name="class" type="text" className='form-control' disabled />
-                                    <ErrorMessage
-                                        name="class"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Division</label>
-                                    <Field name="division" type="text" className='form-control' />
-                                    <ErrorMessage
-                                        name="division"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                    >
+                        {({ isSubmitting }) => (
+                            <Form>
+                                <div className="pi-form-body">
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-first_name">First Name</label>
+                                        <div className="pi-control is-locked">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:account-circle-outline" width="20" />
+                                            </span>
+                                            <Field id="pi-first_name" name="first_name" type="text" className="pi-input" disabled />
+                                        </div>
+                                        <ErrorMessage
+                                            name="first_name"
+                                            component="div"
+                                            className="pi-error"
+                                        />
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Contact Number</label>
-                                    <Field name="contact_number" type="text" className='form-control' disabled />
-                                    <ErrorMessage
-                                        name="contact_number"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                                    </div>
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-last_name">Last Name</label>
+                                        <div className="pi-control is-locked">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:account-outline" width="20" />
+                                            </span>
+                                            <Field id="pi-last_name" name="last_name" type="text" className="pi-input" disabled />
+                                        </div>
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Email</label>
-                                    <Field name="email" type="email" className='form-control' disabled />
-                                    <ErrorMessage
-                                        name="email"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                                        <ErrorMessage
+                                            name="last_name"
+                                            component="div"
+                                            className="pi-error"
+                                        />
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Password</label>
-                                    <Field name="password" type="password" className='form-control' />
-                                    <ErrorMessage
-                                        name="password"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                                    </div>
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-father_name">Father Name</label>
+                                        <div className="pi-control is-locked">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:human-male" width="20" />
+                                            </span>
+                                            <Field id="pi-father_name" name="father_name" type="text" className="pi-input" disabled />
+                                        </div>
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Date of birth</label>
-                                    <Field name="dob" type="text" className='form-control' />
-                                    <ErrorMessage
-                                        name="dob"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                                        <ErrorMessage
+                                            name="father_name"
+                                            component="div"
+                                            className="pi-error"
+                                        />
 
-                                </div>
-                                <div className="col-3 mb-3">
-                                    <label className="form-label">Blood group</label>
-                                    <Field name="blood_group" type="text" className='form-control' />
-                                    <ErrorMessage
-                                        name="blood_group"
-                                        component="div"
-                                        className="text-danger mt-1"
-                                    />
+                                    </div>
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-class">Class</label>
+                                        <div className="pi-control is-locked">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:school-outline" width="20" />
+                                            </span>
+                                            <Field id="pi-class" name="class" type="text" className="pi-input" disabled />
+                                        </div>
+                                        <ErrorMessage
+                                            name="class"
+                                            component="div"
+                                            className="pi-error"
+                                        />
 
-                                </div>
+                                    </div>
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-division">Division</label>
+                                        <div className="pi-control">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:google-classroom" width="20" />
+                                            </span>
+                                            <Field id="pi-division" name="division" type="text" className="pi-input" placeholder="Enter division" />
+                                        </div>
+                                        <ErrorMessage
+                                            name="division"
+                                            component="div"
+                                            className="pi-error"
+                                        />
 
-                                {/* {personalFormfields.map((elem, indx) => (
+                                    </div>
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-contact_number">Contact Number</label>
+                                        <div className="pi-control is-locked">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:phone-outline" width="20" />
+                                            </span>
+                                            <Field id="pi-contact_number" name="contact_number" type="text" className="pi-input" disabled />
+                                        </div>
+                                        <ErrorMessage
+                                            name="contact_number"
+                                            component="div"
+                                            className="pi-error"
+                                        />
+
+                                    </div>
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-email">Email</label>
+                                        <div className="pi-control is-locked">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:email-outline" width="20" />
+                                            </span>
+                                            <Field id="pi-email" name="email" type="email" className="pi-input" disabled />
+                                        </div>
+                                        <ErrorMessage
+                                            name="email"
+                                            component="div"
+                                            className="pi-error"
+                                        />
+
+                                    </div>
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-dob">Date of birth</label>
+                                        <div className="pi-control">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:calendar-outline" width="20" />
+                                            </span>
+                                            <Field id="pi-dob" name="dob" type="text" className="pi-input" placeholder="Enter date of birth" />
+                                        </div>
+                                        <ErrorMessage
+                                            name="dob"
+                                            component="div"
+                                            className="pi-error"
+                                        />
+
+                                    </div>
+                                    <div className="pi-field">
+                                        <label className="pi-label" htmlFor="pi-blood_group">Blood group</label>
+                                        <div className="pi-control">
+                                            <span className="pi-control-icon">
+                                                <Icon icon="mdi:water-outline" width="20" />
+                                            </span>
+                                            <Field id="pi-blood_group" name="blood_group" type="text" className="pi-input" placeholder="Enter blood group" />
+                                        </div>
+                                        <ErrorMessage
+                                            name="blood_group"
+                                            component="div"
+                                            className="pi-error"
+                                        />
+
+                                    </div>
+
+                                    {/* {personalFormfields.map((elem, indx) => (
                                     <div className="col-3 mb-3" key={indx}>
                                         <label className="form-label">{elem.label}</label>
 
@@ -284,21 +333,36 @@ const PersonalInformationForm = () => {
                                         />
                                     </div>
                                 ))} */}
-                            </div>
-                            <div className="d-flex justify-content-end gap-3 mb-10">
-
-                                <button
-                                    type="Next"
-                                    className="btn btn-success mt-3 px-5"
-                                    disabled={isSubmitting}
-                                >
-                                    Next
-                                </button>
-                            </div>
-                        </Form>
-                    )}
-                </Formik>
-            </div>
+                                </div>
+                                <div className="pi-form-actions">
+                                    <p className="pi-next">
+                                        <Icon icon="mdi:arrow-right-circle-outline" width="20" />
+                                        <span>Next step: <strong>Educational Details</strong></span>
+                                    </p>
+                                    <button
+                                        type="Next"
+                                        className="pi-submit"
+                                        disabled={isSubmitting}
+                                    >
+                                        {isSubmitting ? (
+                                            <>
+                                                <Icon icon="line-md:loading-loop" width="18" />
+                                                Saving...
+                                            </>
+                                        ) : (
+                                            <>
+                                                Next
+                                                <Icon icon="mdi:arrow-right" width="18" />
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </Form>
+                        )}
+                    </Formik>
+                </div>
+            </main>
+            <FormStageFooter />
         </div>
     );
 };

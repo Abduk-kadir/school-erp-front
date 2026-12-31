@@ -1,192 +1,422 @@
 /* =====================================================================
  * registrationstage.css
  * Styles for the Registration form (src/components/child/Registration.jsx).
- *
- * Usage:
- *   import "src/assets/css/registrationstage.css";
- *
- * Class hooks:
- *   .reg-form           -> applied on the row that wraps all inputs
- *   .input-group        -> Bootstrap input group with leading icon
- *   .input-icon         -> styled .input-group-text holding the icon
- *   .info-icon          -> small (i) icon next to a label, with red tooltip
- *   .field-tip          -> wraps an .input-group; shows red tooltip on hover/focus
- *   .gender-group       -> wrapper for gender radio pills
- *   .gender-pill        -> single pill chip for a gender option
- *   .gender-pill.is-active -> active state for the selected gender
+ * Header, footer and page layout live in formheaderfooter.css.
  * ===================================================================== */
 
-/* ---------- Input group + icon styles ---------- */
-.reg-form .input-group .input-icon {
-  background-color: #f8fafc;
-  color: #4f46e5;
-  border-right: 0;
+.reg-form {
+  --reg-primary: #4338ca;
+  --reg-primary-soft: #eef2ff;
+  --reg-ink: #1e293b;
+  --reg-muted: #64748b;
+  --reg-border: #d5dbe7;
+  --reg-danger: #dc2626;
+  --reg-control-h: 46px;
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px -24px rgba(23, 37, 84, 0.3);
+  color: var(--reg-ink);
 }
 
-.reg-form .form-control,
-.reg-form .form-select {
-  border-left: 0;
-}
-
-.reg-form .input-group:focus-within .input-icon {
-  color: #312e81;
-}
-
-/* ---------- Label layout ---------- */
-.reg-form label.form-label {
-  display: inline-flex;
+/* ---------- Card head ---------- */
+.reg-form-head {
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 28px 32px 0;
 }
 
-/* ---------- (i) info icon next to labels ---------- */
-.reg-form .info-icon {
-  color: #6366f1;
-  margin-left: 4px;
-  cursor: help;
+.reg-form .reg-form-title {
+  margin: 0;
+  font-size: 1.15rem !important;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #172554;
+}
+
+.reg-form .reg-form-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--reg-muted);
+}
+
+.reg-required {
+  color: var(--reg-danger);
+}
+
+.reg-form-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 24px;
+  padding: 24px 32px 32px;
+}
+
+/* ---------- Fields ---------- */
+.reg-field {
+  min-width: 0;
+}
+
+.reg-form .reg-label {
+  display: block;
+  margin: 0 0 7px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #334155;
+}
+
+.reg-control {
   position: relative;
+  display: flex;
+  align-items: stretch;
+  height: var(--reg-control-h);
+  background: #f8fafc;
+  border: 1px solid var(--reg-border);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.reg-control:hover {
+  border-color: #a5b4fc;
+}
+
+.reg-control:focus-within {
+  background: #ffffff;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.13);
+}
+
+.reg-control-icon {
+  flex: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 44px;
+  color: #818cf8;
+  transition: color 0.15s ease;
 }
 
-.reg-form .info-icon::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  background: #dc2626;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 500;
-  padding: 6px 10px;
-  border-radius: 6px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.25);
-  z-index: 20;
+.reg-control:focus-within .reg-control-icon {
+  color: var(--reg-primary);
 }
 
-.reg-form .info-icon::before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% + 2px);
-  left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  border: 6px solid transparent;
-  border-top-color: #dc2626;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  z-index: 20;
+.reg-form .reg-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px 0 0;
+  border: 0;
+  outline: none;
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--reg-ink);
+  font-size: 0.925rem;
 }
 
-.reg-form .info-icon:hover::after,
-.reg-form .info-icon:focus::after,
-.reg-form .info-icon:hover::before,
-.reg-form .info-icon:focus::before {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+.reg-form .reg-input[type="tel"] {
+  padding-right: 4px;
 }
 
-/* ---------- Field-level red tooltip (Email / Contact Number) ---------- */
-.reg-form .field-tip {
-  position: relative;
-}
-
-.reg-form .field-tip::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 12px;
-  background: #dc2626;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 500;
-  padding: 6px 10px;
-  border-radius: 6px;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(4px);
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.25);
-  z-index: 20;
-}
-
-.reg-form .field-tip::before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% + 2px);
-  left: 22px;
-  border: 6px solid transparent;
-  border-top-color: #dc2626;
-  opacity: 0;
-  transform: translateY(4px);
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  z-index: 20;
-}
-
-.reg-form .field-tip:hover::after,
-.reg-form .field-tip:focus-within::after,
-.reg-form .field-tip:hover::before,
-.reg-form .field-tip:focus-within::before {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ---------- Gender pill chips ---------- */
-.gender-group {
-  --reg-control-h: 38px;
-  min-height: var(--reg-control-h);
-}
-
-.gender-pill {
+.reg-password-toggle {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  height: var(--reg-control-h, 38px);
-  padding: 0 14px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid rgba(148, 163, 184, 0.4);
+  justify-content: center;
+  width: 42px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.reg-password-toggle:hover,
+.reg-control:focus-within .reg-password-toggle {
+  color: var(--reg-primary);
+}
+
+.reg-password-toggle:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.reg-form .reg-input::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.reg-form select.reg-input {
+  align-self: center;
+  height: auto;
+  padding-block: 10px;
+  line-height: 24px;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16' stroke='%2364748b' stroke-width='1.8'><path stroke-linecap='round' stroke-linejoin='round' d='M4 6l4 4 4-4'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+  text-overflow: ellipsis;
+}
+
+.reg-form select.reg-input:has(option[value=""]:checked) {
+  color: #94a3b8;
+}
+
+.reg-form select.reg-input option {
+  color: var(--reg-ink);
+  background-color: #ffffff;
+}
+
+.reg-form .reg-input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px #f8fafc inset;
+  -webkit-text-fill-color: var(--reg-ink);
+}
+
+.reg-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--reg-danger);
+}
+
+.reg-error::before {
+  content: "!";
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--reg-danger);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.reg-field:has(.reg-error) .reg-control,
+.reg-field:has(.reg-error) .gender-pill {
+  border-color: #f87171;
+}
+
+.reg-field:has(.reg-error) .reg-control:focus-within {
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+.reg-form .reg-hint {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--reg-muted);
+}
+
+/* ---------- Gender options ---------- */
+.reg-form .gender-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reg-form .gender-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: var(--reg-control-h);
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--reg-border);
+  border-radius: 10px;
+  background: #f8fafc;
   cursor: pointer;
   line-height: 1;
-  margin: 0;
-  box-sizing: border-box;
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
-.gender-pill:hover {
-  border-color: rgba(99, 102, 241, 0.55);
+.reg-form .gender-pill:hover {
+  border-color: #a5b4fc;
 }
 
-.gender-pill input {
+.reg-form .gender-pill:has(input:focus-visible) {
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+}
+
+.reg-form .gender-pill input {
+  flex: none;
   appearance: auto;
   -webkit-appearance: radio;
   margin: 0;
   width: 16px;
   height: 16px;
-  accent-color: #4f46e5;
+  accent-color: var(--reg-primary);
   cursor: pointer;
 }
 
-.gender-pill .gender-pill-text {
+.reg-form .gender-pill-text {
   font-size: 0.875rem;
   font-weight: 500;
   color: #334155;
   text-transform: capitalize;
 }
 
-.gender-pill.is-active {
-  border-color: rgba(99, 102, 241, 0.85);
-  background: rgba(99, 102, 241, 0.08);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+.reg-form .gender-pill.is-active {
+  border-color: #4f46e5;
+  background: var(--reg-primary-soft);
+  box-shadow: inset 0 0 0 1px #4f46e5;
 }
 
-.gender-pill.is-active .gender-pill-text {
-  color: #4338ca;
+.reg-form .gender-pill.is-active .gender-pill-text {
+  color: var(--reg-primary);
+  font-weight: 600;
+}
+
+/* ---------- Buttons ---------- */
+.reg-otp-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: #e0f2f1;
+  color: #0f766e;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.reg-otp-btn:hover {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.reg-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 32px 28px;
+}
+
+.reg-form .reg-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--reg-muted);
+}
+
+.reg-next strong {
+  color: var(--reg-ink);
+  font-weight: 600;
+}
+
+.reg-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 180px;
+  height: 48px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3730a3, #4f46e5);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 0 10px 20px -10px rgba(67, 56, 202, 0.8);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.reg-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+  box-shadow: 0 14px 24px -10px rgba(67, 56, 202, 0.9);
+}
+
+.reg-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.reg-submit:focus-visible,
+.reg-otp-btn:focus-visible,
+.reg-password-toggle:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1149.98px) {
+  .reg-form-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .reg-form-head,
+  .reg-form-body,
+  .reg-form-actions {
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .reg-form-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .reg-form-head,
+  .reg-form-body,
+  .reg-form-actions {
+    padding-inline: 18px;
+  }
+
+  .reg-form-body {
+    padding-block: 18px 24px;
+  }
+
+  .reg-control-icon {
+    width: 38px;
+  }
+
+  .reg-otp-btn {
+    padding: 0 12px;
+  }
+
+  .reg-otp-btn svg {
+    display: none;
+  }
+
+  .reg-form .gender-pill {
+    gap: 5px;
+    padding: 0 4px;
+  }
+
+  .reg-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reg-submit {
+    width: 100%;
+  }
 }

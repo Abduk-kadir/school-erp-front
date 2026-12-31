@@ -262,7 +262,6 @@ const MasterLayout = () => {
         {title:"Title",path:"/dashboard/title-master"},
         {title:"Department ",path:"/dashboard/department-master"},
         {title:"Designation ",path:"/dashboard/designation-master"},
-        { title: "Add Declaration", path: "/dashboard/add-declaration" },
         {
           title: "Document Master",
           children: [
@@ -347,6 +346,9 @@ const MasterLayout = () => {
         {
           title: "Addmission Master",
           children: [
+            { title: "Add Declaration", path: "/dashboard/admission/add-declaration" },
+            { title: "AdmissionForm Instruction", path: "/dashboard/admission/form-instruction" },
+            { title: "AdmissionForm Setting", path: "/dashboard/admission/form-setting" },
             { title: "Seat Allotment", path: "/dashboard/admission/seat-allotment" },
             { title: "Admission Fee", path: "/dashboard/admission/fee" },
             { title: "Admission Conform", path: "/dashboard/admission/form-conform" },

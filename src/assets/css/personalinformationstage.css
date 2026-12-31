@@ -1,0 +1,298 @@
+/* =====================================================================
+ * personalinformationstage.css
+ * Styles for PersonalInformationForm.jsx.
+ * Header, footer and page layout live in formheaderfooter.css.
+ * ===================================================================== */
+
+.pi-form {
+  --pi-primary: #4338ca;
+  --pi-primary-soft: #eef2ff;
+  --pi-ink: #1e293b;
+  --pi-muted: #64748b;
+  --pi-border: #d5dbe7;
+  --pi-danger: #dc2626;
+  --pi-control-h: 46px;
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px -24px rgba(23, 37, 84, 0.3);
+  color: var(--pi-ink);
+}
+
+.pi-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 28px 32px 0;
+}
+
+.pi-form .pi-form-title {
+  margin: 0;
+  font-size: 1.15rem !important;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #172554;
+}
+
+.pi-form .pi-form-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--pi-muted);
+}
+
+.pi-form-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 24px;
+  padding: 24px 32px 32px;
+}
+
+.pi-field {
+  min-width: 0;
+}
+
+.pi-form .pi-label {
+  display: block;
+  margin: 0 0 7px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #334155;
+}
+
+.pi-control {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: var(--pi-control-h);
+  background: #f8fafc;
+  border: 1px solid var(--pi-border);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.pi-control:hover {
+  border-color: #a5b4fc;
+}
+
+.pi-control:focus-within {
+  background: #ffffff;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.13);
+}
+
+.pi-control.is-locked {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.pi-control.is-locked:hover,
+.pi-control.is-locked:focus-within {
+  border-color: #e2e8f0;
+  box-shadow: none;
+  background: #f1f5f9;
+}
+
+.pi-control-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  color: #818cf8;
+  transition: color 0.15s ease;
+}
+
+.pi-control:focus-within .pi-control-icon {
+  color: var(--pi-primary);
+}
+
+.pi-control.is-locked .pi-control-icon {
+  color: #94a3b8;
+}
+
+.pi-form .pi-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px 0 0;
+  border: 0;
+  outline: none;
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--pi-ink);
+  font-size: 0.925rem;
+}
+
+.pi-form .pi-input:disabled {
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.pi-form .pi-input::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.pi-form .pi-input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px #f8fafc inset;
+  -webkit-text-fill-color: var(--pi-ink);
+}
+
+.pi-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--pi-danger);
+}
+
+.pi-error::before {
+  content: "!";
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pi-danger);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pi-field:has(.pi-error) .pi-control {
+  border-color: #f87171;
+}
+
+.pi-field:has(.pi-error) .pi-control:focus-within {
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+.pi-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 32px 28px;
+}
+
+.pi-form .pi-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--pi-muted);
+}
+
+.pi-next strong {
+  color: var(--pi-ink);
+  font-weight: 600;
+}
+
+.pi-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 180px;
+  height: 48px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3730a3, #4f46e5);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 0 10px 20px -10px rgba(67, 56, 202, 0.8);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.pi-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+  box-shadow: 0 14px 24px -10px rgba(67, 56, 202, 0.9);
+}
+
+.pi-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.pi-submit:focus-visible,
+.pi-header-btn:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+}
+
+.pi-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pi-header-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+@media (max-width: 1149.98px) {
+  .pi-form-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pi-form-head,
+  .pi-form-body,
+  .pi-form-actions {
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pi-form-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-block: 18px 24px;
+  }
+
+  .pi-form-head,
+  .pi-form-body,
+  .pi-form-actions {
+    padding-inline: 18px;
+  }
+
+  .pi-control-icon {
+    width: 38px;
+  }
+
+  .pi-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pi-submit {
+    width: 100%;
+  }
+}

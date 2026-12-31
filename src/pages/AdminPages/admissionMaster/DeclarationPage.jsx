@@ -1,8 +1,7 @@
-
-import GenericTableDataLayer from "../components/GenericTable";
-import DeclarationStatement from "../components/child/master/Declaration/DeclarationStatement";
+import GenericTableDataLayer from "../../../components/GenericTable";
+import DeclarationStatement from "../../../components/child/master/Declaration/DeclarationStatement";
 import axios from "axios"
-import baseURL from "../utils/baseUrl";
+import baseURL from "../../../utils/baseUrl";
 import { useState } from "react";
 const DeclarationPage = () => {
   const [tableRefreshKey, setTableRefreshKey] = useState(0);

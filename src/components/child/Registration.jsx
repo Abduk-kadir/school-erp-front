@@ -3,6 +3,8 @@ import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Icon } from '@iconify/react/dist/iconify.js';
 import FormWizard from './FormWizard';
+import FormStageHeader from './FormStageHeader';
+import FormStageFooter from './FormStageFooter';
 import axios from 'axios';
 import baseURL from '../../utils/baseUrl';
 import { useNavigate } from "react-router-dom";
@@ -43,13 +45,17 @@ const registrationSchema = Yup.object().shape({
 
   student_type: Yup.string().required('Please select student type'),
 
-  gender: Yup.string()
-    .oneOf(['male', 'female', 'both'], 'Please select gender')
-    .required('Gender is required'),
+  cast: Yup.string().required('Please select cast'),
+
+  gender: Yup.string().required('Gender is required'),
 
   email: Yup.string()
     .email('Invalid email format')
     .required('Email is required'),
+
+  password: Yup.string()
+    .min(6, 'Password must be at least 6 characters')
+    .required('Password is required'),
 
   contact_number: Yup.string()
     .matches(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian contact number')
@@ -64,6 +70,10 @@ const Registration = () => {
   const reg_no = useSelector((state) => state?.registrationNo?.reg_no);
   const [reistrationData, setReistrationData] = React.useState(null);
   const [allClasses, setClasses] = useState([])
+  const [studentTypes, setStudentTypes] = useState([])
+  const [castes, setCastes] = useState([])
+  const [genders, setGenders] = useState([])
+  const [showPassword, setShowPassword] = useState(false)
   console.log('registration no:', reg_no)
   useEffect(() => {
     let fetchData = async () => {
@@ -85,12 +95,24 @@ const Registration = () => {
 
   useEffect(() => {
     let fetchData = async () => {
-      try {
-        let { data } = await axios.get(`${baseURL}/api/classes`)
-        setClasses(data?.data || [])
-      }
-      catch (err) {
+      const [classesRes, studentTypesRes, castesRes, gendersRes] = await Promise.allSettled([
+        axios.get(`${baseURL}/api/classes`),
+        axios.get(`${baseURL}/api/studenttypes`),
+        axios.get(`${baseURL}/api/castes`),
+        axios.get(`${baseURL}/api/genders`),
+      ])
 
+      if (classesRes.status === 'fulfilled') {
+        setClasses(classesRes.value?.data?.data || [])
+      }
+      if (studentTypesRes.status === 'fulfilled') {
+        setStudentTypes(studentTypesRes.value?.data?.data || [])
+      }
+      if (castesRes.status === 'fulfilled') {
+        setCastes(castesRes.value?.data?.data || [])
+      }
+      if (gendersRes.status === 'fulfilled') {
+        setGenders(gendersRes.value?.data?.data || [])
       }
     }
     fetchData()
@@ -98,288 +120,357 @@ const Registration = () => {
   }, [])
 
   return (
-    <div className='container mt-5'>
-      <FormWizard currentStep={1} />
-      <div className="card p-10 shadow">
+    <div className='form-stage-page'>
+      <FormStageHeader
+        currentStep={1}
+        title="Student Registration"
+        icon="mdi:account-school-outline"
+        regNo={reg_no}
+      />
+      <main className="form-stage-main">
+        <div className="form-stage-wizard">
+          <FormWizard currentStep={1} />
+        </div>
+        <div className="reg-form">
 
-        <h6 className="text-md text-neutral-500 mb-3">Registration</h6>
-        <Formik
-          enableReinitialize={true}
-          initialValues={{
-            last_name: reistrationData?.last_name || '',
-            first_name: reistrationData?.first_name || '',
-            father_name: reistrationData?.father_name || '',
-            mother_name: reistrationData?.mother_name || '',
-            class: reistrationData?.class || '',
-            student_type: reistrationData?.student_type || '',
-            gender: reistrationData?.gender || '',
-            email: reistrationData?.email || '',
-            contact_number: reistrationData?.contact_number || '',
-          }}
-          validationSchema={registrationSchema}
-          onSubmit={async (values, { setSubmitting, resetForm }) => {
-            try {
-              if (!reistrationData) {
-                let { data } = await axios.post(`${baseURL}/api/personal-information`, values)
-                let formStatusPayload = { current_step: 2, reg_no: Number(data?.data?.reg_no) }
-                console.log('formStatusPayload:', formStatusPayload)
-                await axios.post(`${baseURL}/api/form-status/upsert`, formStatusPayload)
-                dispatch(setRegistrationNo({ reg_no: data?.data?.reg_no }))
-                alert("Form submitted successfully!")
-                navigate(`/personal-information?current_step=2`);
+          <div className="reg-form-head">
+            <h2 className="reg-form-title">Registration</h2>
+            <p className="reg-form-note">
+              Fields marked with <span className="reg-required">*</span> are required
+            </p>
+          </div>
+          <Formik
+            enableReinitialize={true}
+            initialValues={{
+              last_name: reistrationData?.last_name || '',
+              first_name: reistrationData?.first_name || '',
+              father_name: reistrationData?.father_name || '',
+              mother_name: reistrationData?.mother_name || '',
+              class: reistrationData?.class || '',
+              student_type: reistrationData?.student_type != null && reistrationData?.student_type !== '' ? String(reistrationData.student_type) : '',
+              cast: reistrationData?.cast != null && reistrationData?.cast !== '' ? String(reistrationData.cast) : '',
+              gender: reistrationData?.gender != null && reistrationData?.gender !== '' ? String(reistrationData.gender) : '',
+              email: reistrationData?.email || '',
+              password: reistrationData?.password || '',
+              contact_number: reistrationData?.contact_number || '',
+            }}
+            validationSchema={registrationSchema}
+            onSubmit={async (values, { setSubmitting, resetForm }) => {
+              try {
+                if (!reistrationData) {
+                  let { data } = await axios.post(`${baseURL}/api/personal-information`, values)
+                  let formStatusPayload = { current_step: 2, reg_no: Number(data?.data?.reg_no) }
+                  console.log('formStatusPayload:', formStatusPayload)
+                  await axios.post(`${baseURL}/api/form-status/upsert`, formStatusPayload)
+                  dispatch(setRegistrationNo({ reg_no: data?.data?.reg_no }))
+                  alert("Form submitted successfully!")
+                  navigate(`/personal-information?current_step=2`);
+                }
+                if (reistrationData) {
+                  let { data } = await axios.put(`${baseURL}/api/personal-information/reg_no/${reg_no}`, values)
+                  alert("Form updated successfully!")
+                  navigate(`/personal-information?current_step=2`);
+                }
               }
-              if (reistrationData) {
-                let { data } = await axios.put(`${baseURL}/api/personal-information/reg_no/${reg_no}`, values)
-                alert("Form updated successfully!")
-                navigate(`/personal-information?current_step=2`);
+              catch (err) {
+                console.log('error is:', err)
+                alert("Error submitting form. Please try again.")
               }
-            }
-            catch (err) {
-              console.log('error is:', err)
-              alert("Error submitting form. Please try again.")
-            }
-          }}
-        >
-          {({ isSubmitting, values, setFieldValue }) => (
-            <Form>
-
-              <div className="row gy-3 reg-form">
-                {/* Sir Name → assuming surname / last name */}
-                <div className="col-12 col-sm-6 col-md-4">
-                  <label className="form-label">Sir Name*</label>
-                  <div className="input-group">
-                    <span className="input-group-text input-icon">
-                      <Icon icon="mdi:account-outline" width="18" />
-                    </span>
-                    <Field
-                      type="text"
-                      name="last_name"
-                      className="form-control"
-                      placeholder="Enter Sir Name / Surname"
-                    />
+            }}
+          >
+            {({ isSubmitting, values, setFieldValue }) => (
+              <Form>
+                <div className="reg-form-body">
+                  {/* Sir Name → assuming surname / last name */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-last_name">
+                      Sir Name <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:account-outline" width="20" />
+                      </span>
+                      <Field
+                        id="reg-last_name"
+                        type="text"
+                        name="last_name"
+                        className="reg-input"
+                        placeholder="Enter Sir Name / Surname"
+                      />
+                    </div>
+                    <ErrorMessage name="last_name" component="div" className="reg-error" />
                   </div>
-                  <ErrorMessage name="last_name" component="div" className="text-danger small mt-1" />
-                </div>
 
-                {/* First Name */}
-                <div className="col-12 col-sm-6 col-md-4">
-                  <label className="form-label">First Name*</label>
-                  <div className="input-group">
-                    <span className="input-group-text input-icon">
-                      <Icon icon="mdi:account-circle-outline" width="18" />
-                    </span>
-                    <Field
-                      type="text"
-                      name="first_name"
-                      className="form-control"
-                      placeholder="Enter First Name"
-                    />
+                  {/* First Name */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-first_name">
+                      First Name <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:account-circle-outline" width="20" />
+                      </span>
+                      <Field
+                        id="reg-first_name"
+                        type="text"
+                        name="first_name"
+                        className="reg-input"
+                        placeholder="Enter First Name"
+                      />
+                    </div>
+                    <ErrorMessage name="first_name" component="div" className="reg-error" />
                   </div>
-                  <ErrorMessage name="first_name" component="div" className="text-danger small mt-1" />
-                </div>
 
-                {/* Father Name */}
-                <div className="col-12 col-sm-6 col-md-4">
-                  <label className="form-label">Father Name*</label>
-                  <div className="input-group">
-                    <span className="input-group-text input-icon">
-                      <Icon icon="mdi:human-male" width="18" />
-                    </span>
-                    <Field
-                      type="text"
-                      name="father_name"
-                      className="form-control"
-                      placeholder="Enter Father's Name"
-                    />
+                  {/* Father Name */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-father_name">
+                      Father Name <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:human-male" width="20" />
+                      </span>
+                      <Field
+                        id="reg-father_name"
+                        type="text"
+                        name="father_name"
+                        className="reg-input"
+                        placeholder="Enter Father's Name"
+                      />
+                    </div>
+                    <ErrorMessage name="father_name" component="div" className="reg-error" />
                   </div>
-                  <ErrorMessage name="father_name" component="div" className="text-danger small mt-1" />
-                </div>
 
-                {/* Mother Name */}
-                <div className="col-12 col-sm-6 col-md-4">
-                  <label className="form-label">Mother Name*</label>
-                  <div className="input-group">
-                    <span className="input-group-text input-icon">
-                      <Icon icon="mdi:human-female" width="18" />
-                    </span>
-                    <Field
-                      type="text"
-                      name="mother_name"
-                      className="form-control"
-                      placeholder="Enter Mother's Name"
-                    />
+                  {/* Mother Name */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-mother_name">
+                      Mother Name <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:human-female" width="20" />
+                      </span>
+                      <Field
+                        id="reg-mother_name"
+                        type="text"
+                        name="mother_name"
+                        className="reg-input"
+                        placeholder="Enter Mother's Name"
+                      />
+                    </div>
+                    <ErrorMessage name="mother_name" component="div" className="reg-error" />
                   </div>
-                  <ErrorMessage name="mother_name" component="div" className="text-danger small mt-1" />
-                </div>
 
-                {/* Class selection */}
-                <div className="col-12 col-sm-6 col-md-4">
-                  <label className="form-label">Class*</label>
-                  <div className="input-group">
-                    <span className="input-group-text input-icon">
-                      <Icon icon="mdi:school-outline" width="18" />
-                    </span>
-                    <Field as="select" name="class" className="form-select">
-                      <option value="">Select Class</option>
-                      {allClasses.map(elem => (
-                        <option key={elem.id} value={elem.id}>{elem.class_name}</option>
-                      ))}
-                    </Field>
+                  {/* Class selection */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-class">
+                      Class <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:school-outline" width="20" />
+                      </span>
+                      <Field as="select" id="reg-class" name="class" className="reg-input">
+                        <option value="">Select Class</option>
+                        {allClasses.map(elem => (
+                          <option key={elem.id} value={elem.id}>{elem.class_name}</option>
+                        ))}
+                      </Field>
+                    </div>
+                    <ErrorMessage name="class" component="div" className="reg-error" />
                   </div>
-                  <ErrorMessage name="class" component="div" className="text-danger small mt-1" />
-                </div>
 
-                {/* Student Type */}
-                <div className="col-12 col-sm-6 col-md-4">
-                  <label className="form-label">Student Type*</label>
-                  <div className="input-group">
-                    <span className="input-group-text input-icon">
-                      <Icon icon="mdi:account-tag-outline" width="18" />
-                    </span>
-                    <Field as="select" name="student_type" className="form-select">
-                      <option value="">Select student type</option>
-                      <option value="added">added</option>
-                      <option value="unadded">unadded</option>
-                    </Field>
+                  {/* Student Type */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-student_type">
+                      Student Type <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:account-tag-outline" width="20" />
+                      </span>
+                      <Field as="select" id="reg-student_type" name="student_type" className="reg-input">
+                        <option value="">Select student type</option>
+                        {studentTypes.map(elem => (
+                          <option key={elem.id} value={elem.id}>{elem.studenttype}</option>
+                        ))}
+                      </Field>
+                    </div>
+                    <ErrorMessage name="student_type" component="div" className="reg-error" />
                   </div>
-                  <ErrorMessage name="student_type" component="div" className="text-danger small mt-1" />
-                </div>
 
-                {/* Gender */}
-                <div className="col-12 col-md-4">
-                  <label className="form-label d-block">Gender*</label>
-                  <div className="gender-group d-flex flex-wrap gap-2 align-items-center mt-1">
-                    {["male", "female", "both"].map((opt) => (
-                      <label
-                        key={opt}
-                        htmlFor={`gender-${opt}`}
-                        className={`gender-pill ${
-                          values.gender === opt ? "is-active" : ""
-                        }`}
+                  {/* Cast */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-cast">
+                      Cast <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:account-group-outline" width="20" />
+                      </span>
+                      <Field as="select" id="reg-cast" name="cast" className="reg-input">
+                        <option value="">Select cast</option>
+                        {castes.map(elem => (
+                          <option key={elem.id} value={elem.id}>{elem.value}</option>
+                        ))}
+                      </Field>
+                    </div>
+                    <ErrorMessage name="cast" component="div" className="reg-error" />
+                  </div>
+
+                  {/* Gender */}
+                  <div className="reg-field">
+                    <span className="reg-label" id="reg-gender-label">
+                      Gender <span className="reg-required">*</span>
+                    </span>
+                    <div className="gender-group" role="radiogroup" aria-labelledby="reg-gender-label">
+                      {genders.map((elem) => {
+                        const genderValue = String(elem.id);
+                        return (
+                          <label
+                            key={elem.id}
+                            htmlFor={`gender-${elem.id}`}
+                            className={`gender-pill ${
+                              values.gender === genderValue ? "is-active" : ""
+                            }`}
+                          >
+                            <Field
+                              as="input"
+                              type="radio"
+                              name="gender"
+                              id={`gender-${elem.id}`}
+                              value={genderValue}
+                            />
+                            <span className="gender-pill-text">{elem.gender_name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <ErrorMessage name="gender" component="div" className="reg-error" />
+                  </div>
+
+                  {/* Email */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-email">
+                      Email <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:email-outline" width="20" />
+                      </span>
+                      <Field
+                        id="reg-email"
+                        type="email"
+                        name="email"
+                        className="reg-input"
+                        placeholder="Enter Email"
+                        aria-describedby="reg-email-hint"
+                      />
+                    </div>
+                    <ErrorMessage name="email" component="div" className="reg-error" />
+                    <p className="reg-hint" id="reg-email-hint">Mails are sent to this email</p>
+                  </div>
+
+                  {/* Password */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-password">
+                      Password <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:lock-outline" width="20" />
+                      </span>
+                      <Field
+                        id="reg-password"
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        className="reg-input"
+                        placeholder="Enter password"
+                        aria-describedby="reg-password-hint"
+                      />
+                      <button
+                        type="button"
+                        className="reg-password-toggle"
+                        onClick={() => setShowPassword((visible) => !visible)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                       >
-                        <Field
-                          as="input"
-                          type="radio"
-                          name="gender"
-                          id={`gender-${opt}`}
-                          value={opt}
-                        />
-                        <span className="gender-pill-text">{opt}</span>
-                      </label>
-                    ))}
+                        <Icon icon={showPassword ? "mdi:eye-off-outline" : "mdi:eye-outline"} width="20" />
+                      </button>
+                    </div>
+                    <ErrorMessage name="password" component="div" className="reg-error" />
+                    <p className="reg-hint" id="reg-password-hint">Use this password to log in later</p>
                   </div>
-                  <ErrorMessage
-                    name="gender"
-                    component="div"
-                    className="text-danger small mt-1"
-                  />
-                </div>
 
-                {/* Email */}
-                <div className="col-12 col-sm-6 col-md-4">
-                  <label className="form-label">
-                    Email*
-                    <span
-                      className="info-icon"
-                      tabIndex={0}
-                      data-tooltip="Mails are sent to this email"
-                      aria-label="Mails are sent to this email"
-                    >
-                      <Icon icon="mdi:information-outline" width="16" />
-                    </span>
-                  </label>
-                  <div
-                    className="input-group field-tip"
-                    data-tooltip="Mails are sent to this email"
-                  >
-                    <span className="input-group-text input-icon">
-                      <Icon icon="mdi:email-outline" width="18" />
-                    </span>
-                    <Field
-                      type="email"
-                      name="email"
-                      className="form-control"
-                      placeholder="Enter Email"
-                      title="Mails are sent to this email"
-                    />
+                  {/* contact_number + OTP section */}
+                  <div className="reg-field">
+                    <label className="reg-label" htmlFor="reg-contact_number">
+                      Contact Number <span className="reg-required">*</span>
+                    </label>
+                    <div className="reg-control">
+                      <span className="reg-control-icon">
+                        <Icon icon="mdi:phone-outline" width="20" />
+                      </span>
+                      <Field
+                        id="reg-contact_number"
+                        type="tel"
+                        name="contact_number"
+                        className="reg-input"
+                        placeholder="Enter 10-digit number"
+                        aria-describedby="reg-contact-hint"
+                      />
+                      <button
+                        type="button"
+                        className="reg-otp-btn"
+                        onClick={() => {
+                          alert(`OTP would be sent to: ${values.contact_number}`);
+                        }}
+                      >
+                        <Icon icon="mdi:shield-key-outline" width="16" />
+                        Send OTP
+                      </button>
+                    </div>
+                    <ErrorMessage name="contact_number" component="div" className="reg-error" />
+                    <p className="reg-hint" id="reg-contact-hint">Messages are sent to this number</p>
                   </div>
-                  <ErrorMessage name="email" component="div" className="text-danger small mt-1" />
-                </div>
 
-                {/* contact_number + OTP section */}
-                <div className="col-12 col-sm-6 col-md-4">
-                  <label className="form-label">
-                    Contact Number*
-                    <span
-                      className="info-icon"
-                      tabIndex={0}
-                      data-tooltip="Messages are sent to this number"
-                      aria-label="Messages are sent to this number"
-                    >
-                      <Icon icon="mdi:information-outline" width="16" />
-                    </span>
-                  </label>
-                  <div
-                    className="input-group field-tip"
-                    data-tooltip="Messages are sent to this number"
-                  >
-                    <span className="input-group-text input-icon">
-                      <Icon icon="mdi:phone-outline" width="18" />
-                    </span>
-                    <Field
-                      type="tel"
-                      name="contact_number"
-                      className="form-control"
-                      placeholder="Enter 10-digit number"
-                      title="Messages are sent to this number"
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={() => {
-                        alert(`OTP would be sent to: ${values.contact_number}`);
-                      }}
-                    >
-                      <Icon icon="mdi:shield-key-outline" width="16" className="me-1" />
-                      Send OTP
-                    </button>
-                  </div>
-                  <ErrorMessage name="contact_number" component="div" className="text-danger small mt-1" />
+                  {/* For simplicity — in real app you would show OTP input after sending */}
+                  {/* <div className="col-sm-12 mt-2">
+                  <label className="form-label">Enter OTP</label>
+                  <Field type="text" name="otp" className="form-control" placeholder="Enter received OTP" />
+                  <ErrorMessage name="otp" component="div" className="text-danger small mt-1" />
+                </div> */}
                 </div>
-
-                {/* For simplicity — in real app you would show OTP input after sending */}
-                {/* <div className="col-sm-12 mt-2">
-                <label className="form-label">Enter OTP</label>
-                <Field type="text" name="otp" className="form-control" placeholder="Enter received OTP" />
-                <ErrorMessage name="otp" component="div" className="text-danger small mt-1" />
-              </div> */}
 
                 {/* Submit */}
-                <div className="col-12 d-flex justify-content-end">
+                <div className="reg-form-actions">
+                  <p className="reg-next">
+                    <Icon icon="mdi:arrow-right-circle-outline" width="20" />
+                    <span>Next step: <strong>Personal Information</strong></span>
+                  </p>
                   <button
                     type="submit"
-                    className="btn btn-success px-5 d-inline-flex align-items-center gap-2"
+                    className="reg-submit"
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? (
                       <>
-                        <Icon icon="line-md:loading-loop" width="16" />
+                        <Icon icon="line-md:loading-loop" width="18" />
                         Submitting...
                       </>
                     ) : (
                       <>
-                        <Icon icon="mdi:account-plus-outline" width="16" />
+                        <Icon icon="mdi:account-plus-outline" width="18" />
                         Register
                       </>
                     )}
                   </button>
                 </div>
-              </div>
-            </Form>
-          )}
-        </Formik>
-      </div>
-
+              </Form>
+            )}
+          </Formik>
+        </div>
+      </main>
+      <FormStageFooter />
     </div>
   );
 };

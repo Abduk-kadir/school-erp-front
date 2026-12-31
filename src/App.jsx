@@ -75,7 +75,13 @@ const ProgramPage = lazy(() =>
 );
 
 const DeclarationPage = lazy(() =>
-  import("./pages/DeclarationPage")
+  import("./pages/AdminPages/admissionMaster/DeclarationPage")
+);
+const FormSettingPage = lazy(() =>
+  import("./pages/AdminPages/admissionMaster/FormSettingPage")
+);
+const FormInstructionPage = lazy(() =>
+  import("./pages/AdminPages/admissionMaster/FormInstructionPage")
 );
 
 const InstitutePage = lazy(() =>
@@ -420,7 +426,6 @@ function App() {
               <Route path="cast-master" element={<CastPage />} />
               <Route path="role-master" element={<RolePage />} />
               <Route path="gender-master" element={<GenderPage />} />
-              <Route path="add-declaration" element={<DeclarationPage />} />
               <Route path="phisally-disable" element={<PhisallyDisablePage />} />
               <Route path="holiday-master" element={<HolidayMasterPage />} />
               <Route path="event-master" element={<EventMasterPage />} />
@@ -484,6 +489,9 @@ function App() {
               </Route>
 
               <Route path="admission">
+                <Route path="add-declaration" element={<DeclarationPage />} />
+                <Route path="form-instruction" element={<FormInstructionPage />} />
+                <Route path="form-setting" element={<FormSettingPage />} />
                 <Route path="form-conform" element={<AddmissionConformPage />} />
                 <Route path="seat-allotment" element={<SeatAllotmentPage />} />
                 <Route path="view-accept" element={<AllStageShown />} />

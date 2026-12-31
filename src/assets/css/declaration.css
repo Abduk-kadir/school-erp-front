@@ -33,9 +33,11 @@
 
 /* ---------- Quill editor shell ---------- */
 .declaration-editor-wrap {
+  position: relative;
+  z-index: 2;
   border: 1px solid rgba(59, 130, 246, 0.22);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
   background: #ffffff;
   box-shadow: 0 6px 18px -14px rgba(30, 64, 175, 0.4);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -47,11 +49,35 @@
 }
 
 .declaration-editor-wrap .ql-toolbar.ql-snow {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
   border: 0;
   border-bottom: 1px solid rgba(59, 130, 246, 0.14);
+  border-radius: 12px 12px 0 0;
   background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
   padding: 8px 10px;
   font-family: inherit;
+}
+
+.declaration-editor-wrap .ql-toolbar.ql-snow .ql-formats {
+  margin-right: 10px;
+  margin-bottom: 4px;
+}
+
+.declaration-editor-wrap .ql-snow .ql-picker.ql-expanded .ql-picker-options {
+  z-index: 5;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.35);
+}
+
+.declaration-editor-wrap .ql-snow .ql-color-picker .ql-picker-options {
+  width: 168px;
+  padding: 6px;
+}
+
+.declaration-editor-wrap .ql-snow .ql-color-picker .ql-picker-item {
+  border-radius: 3px;
 }
 
 .declaration-editor-wrap .ql-toolbar.ql-snow .ql-picker-label,
@@ -74,6 +100,7 @@
 
 .declaration-editor-wrap .ql-container.ql-snow {
   border: 0;
+  border-radius: 0 0 12px 12px;
   font-size: 0.92rem;
   font-family: inherit;
 }
@@ -92,6 +119,13 @@
   font-style: normal;
   left: 18px;
   right: 18px;
+}
+
+.declaration-editor-wrap .ql-editor blockquote {
+  margin: 0 0 8px;
+  padding: 4px 0 4px 12px;
+  border-left: 3px solid #93c5fd;
+  color: #334155;
 }
 
 .declaration-editor-actions {

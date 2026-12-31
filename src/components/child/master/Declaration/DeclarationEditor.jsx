@@ -6,9 +6,14 @@ import "react-quill/dist/quill.snow.css";
 const EDITOR_MODULES = {
   toolbar: [
     [{ header: [1, 2, 3, false] }],
+    [{ size: ["small", false, "large", "huge"] }],
     ["bold", "italic", "underline", "strike"],
+    [{ color: [] }, { background: [] }],
+    [{ script: "sub" }, { script: "super" }],
     [{ list: "ordered" }, { list: "bullet" }],
+    [{ indent: "-1" }, { indent: "+1" }],
     [{ align: [] }],
+    ["blockquote"],
     ["link"],
     ["clean"],
   ],
@@ -16,13 +21,19 @@ const EDITOR_MODULES = {
 
 const EDITOR_FORMATS = [
   "header",
+  "size",
   "bold",
   "italic",
   "underline",
   "strike",
+  "color",
+  "background",
+  "script",
   "list",
   "bullet",
+  "indent",
   "align",
+  "blockquote",
   "link",
 ];
 
@@ -31,14 +42,15 @@ const DeclarationEditor = ({
   disabled = false,
   heading = "Declaration Content",
   placeholder = "Write the declaration statement for the selected class...",
-  hint = "Use the toolbar to format text. Select a class before saving.",
+  hint = "Use the toolbar to format text, including color and highlight. Select a class before saving.",
   saveLabel = "Save Declaration",
+  emptyMessage = "Declaration cannot be empty!",
 }) => {
   const [content, setContent] = useState("");
 
   const handleSave = () => {
     if (!content.trim() || content === "<p><br></p>") {
-      alert("Declaration cannot be empty!");
+      alert(emptyMessage);
       return;
     }
     if (onSave) {
